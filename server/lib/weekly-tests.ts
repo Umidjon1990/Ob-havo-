@@ -445,7 +445,13 @@ ${level === "A1A2" ? "🟢 A1/A2 — Boshlang'ich" : "🔵 B1/B2 — O'rta daraj
     const entry: HistoryEntry = { n: number, level, ...urls };
     entries.push(entry);
     const annText = buildAnnouncement(config, entries, prevPageUrl, pageStart, !live);
-    const ann = await tg("sendMessage", { chat_id: chat, text: annText, parse_mode: "HTML", link_preview_options: { is_disabled: true } });
+    const annMarkup = {
+      inline_keyboard: [
+        [{ text: "🎧 Tinglash — saytda", url: lSite }, { text: "📕 O‘qish — saytda", url: rSite }],
+        [{ text: "⬇️ PDF shakli", url: urls.pdf }, { text: "🌐 Barcha testlar", url: `${site}/testlar/mini` }],
+      ],
+    };
+    const ann = await tg("sendMessage", { chat_id: chat, text: annText, parse_mode: "HTML", link_preview_options: { is_disabled: true }, reply_markup: annMarkup });
     msgs.announcement = ann.message_id;
     msgs.all.push(ann.message_id);
     msgs.urls = { ...urls, announcement: messageUrl(msgs.chat, ann.message_id) };
