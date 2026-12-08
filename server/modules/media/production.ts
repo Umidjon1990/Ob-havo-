@@ -3,7 +3,8 @@
 import { randomBytes } from "node:crypto";
 import type { Express, Request, Response } from "express";
 import { z } from "zod";
-import OpenAI from "openai";
+import OpenAI, { toFile } from "openai";
+import { hydrateAssets } from "./asset-store";
 import { pool } from "../../db";
 import { requireAdmin, hashToken } from "./security";
 import { mediaLibraryLimit } from "./storage-quota";
@@ -87,6 +88,35 @@ export function registerProductionRoutes(app: Express) {
         [input.name.replace(/\.png$/i, "") + ".png", data.length, data],
       )).rows[0];
       res.status(201).json({ ...row, model: workingModel });
+    } finally {
+      imageBusy--;
+    }
+  }));
+
+  // Namuna rasm(lar) asosida yaratish: bir xil qahramonni turli vaziyatlarda saqlash uchun.
+  app.post("/api/media/images/edit", requireAdmin, wrap(async (req, res) => {
+    const input = imageInput.extend({ reference_ids: z.array(z.string().uuid()).min(1).max(4) }).parse(req.body);
+    if (imageBusy >= 3) return void res.status(429).json({ error: "Bir vaqtda ko‘pi bilan 3 ta rasm yaratiladi." });
+    const rows = await hydrateAssets((await pool.query("SELECT id,name,mime_type,size,data,storage_key FROM media_assets WHERE id = ANY($1)", [input.reference_ids])).rows as any[]);
+    if (rows.length !== input.reference_ids.length) return void res.status(404).json({ error: "Namuna rasm topilmadi." });
+    imageBusy++;
+    try {
+      const images = await Promise.all(rows.map((r: any, i: number) => toFile(r.data, `ref${i}.${r.mime_type === "image/png" ? "png" : "jpg"}`, { type: r.mime_type })));
+      const result: any = await openai().images.edit({
+        model: process.env.MEDIA_IMAGE_MODEL || workingModel || "gpt-image-2",
+        image: images,
+        prompt: input.prompt,
+        size: input.size,
+        quality: input.quality,
+      } as any);
+      const b64 = result?.data?.[0]?.b64_json;
+      if (!b64) throw Object.assign(new Error("Rasm qaytmadi."), { status: 502 });
+      const data = Buffer.from(b64, "base64");
+      const row = (await pool.query(
+        "INSERT INTO media_assets(name,mime_type,size,data) VALUES($1,'image/png',$2,$3) RETURNING id,name,mime_type,size,created_at",
+        [input.name.replace(/\.png$/i, "") + ".png", data.length, data],
+      )).rows[0];
+      res.status(201).json(row);
     } finally {
       imageBusy--;
     }
