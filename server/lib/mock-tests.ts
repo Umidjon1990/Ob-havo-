@@ -110,7 +110,7 @@ export function mockPostCaption(opts: { n: number; dateText: string; entries: Mo
 📊 <b>Baholash:</b> C1 29–35 · B2 21–28 · B1 15–20 · A2 10–14 · A1 0–9
 
 ✅ Online ishlasangiz, natija va namunaviy sertifikat darhol chiqadi.
-🖨 PDF’ni chop etib ishlasangiz, tinglash audiosi PDF ichidagi QR kod orqali eshitiladi.`;
+🖨 PDF’da ishlasangiz: audio — PDF ichidagi QR orqali, javoblarni esa «✅ Javoblarni tekshirish» tugmasi orqali tekshirasiz.`;
   const list = [...entries].sort((a, b) => a.n - b.n).map((e) => {
     const name = e.n === n ? `<b>Mock test № ${e.n}</b>` : `Mock test № ${e.n}`;
     return `${keycap(e.n)} ${e.pdf ? `<a href="${e.pdf}">${name}</a>` : name}${e.n === n ? " 🆕" : ""}`;
@@ -165,6 +165,7 @@ export async function deliverMockRun(runId: string) {
     const lUrl = `${base}/listening-test/${d.listeningId}`;
     const rUrl = `${base}/reading-test/${d.readingId}`;
     const pdfUrl = base + d.pdfPath;
+    const checkUrl = `${base}/tekshirish/${d.listeningId},${d.readingId}`;
     const msgs: any = { all: [] as number[] };
     const save = () => pool.query("UPDATE mock_test_runs SET messages=$2 WHERE id=$1", [runId, JSON.stringify(msgs)]);
     let sentAny = false;
@@ -181,7 +182,7 @@ export async function deliverMockRun(runId: string) {
       // 1. O'quvchilar uchun PDF
       const pdfForm = new FormData();
       pdfForm.set("chat_id", chat);
-      pdfForm.set("caption", `📄 <b>${live ? "" : "SINOV · "}MOCK TEST № ${n}</b> — o‘quvchilar uchun PDF\nTinglash + O‘qish, 70 savol. Tinglash audiosi PDF ichidagi QR kod orqali eshitiladi.\n\n#mock_test #pdf`);
+      pdfForm.set("caption", `📄 <b>${live ? "" : "SINOV · "}MOCK TEST № ${n}</b> — o‘quvchilar uchun PDF\nTinglash + O‘qish, 70 savol. Audio va javoblarni tekshirish — PDF ichidagi QR kodlar orqali.\n\n#mock_test #pdf`);
       pdfForm.set("parse_mode", "HTML");
       pdfForm.set("document", new Blob([pdf], { type: "application/pdf" }), `Mock test ${n} - Zamonaviy Talim.pdf`);
       const pMsg = await tg("sendDocument", pdfForm);
@@ -208,7 +209,8 @@ export async function deliverMockRun(runId: string) {
       photoForm.set("reply_markup", JSON.stringify({
         inline_keyboard: [
           [{ text: "🎧 Tinglash — online", url: lUrl }, { text: "📕 O‘qish — online", url: rUrl }],
-          [{ text: "⬇️ PDF shakli", url: pdfMsgUrl }, { text: "📚 Mundarija", url: config.allTestsUrl }],
+          [{ text: "⬇️ PDF shakli", url: pdfMsgUrl }, { text: "✅ Javoblarni tekshirish", url: checkUrl }],
+          [{ text: "📚 Mundarija", url: config.allTestsUrl }],
         ],
       }));
       photoForm.set("photo", new Blob([cover], { type: "image/jpeg" }), `mock-${n}.jpg`);
