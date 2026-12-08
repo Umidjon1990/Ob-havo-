@@ -23,6 +23,36 @@ const imageInput = z.object({
 });
 
 let imageBusy = 0;
+let workingModel: string | null = null;
+const IMAGE_MODELS = ["gpt-image-2", "gpt-image-1.5", "gpt-image-1", "gpt-image-1-mini", "dall-e-3"];
+
+// Hisobda qaysi rasm modeli ochiq bo'lsa, o'shani topib eslab qoladi.
+async function generateImageB64(input: z.infer<typeof imageInput>): Promise<string> {
+  const models = process.env.MEDIA_IMAGE_MODEL ? [process.env.MEDIA_IMAGE_MODEL] : workingModel ? [workingModel] : IMAGE_MODELS;
+  let lastError: any;
+  for (const model of models) {
+    const dalle = model === "dall-e-3";
+    try {
+      const result: any = await openai().images.generate({
+        model,
+        prompt: input.prompt,
+        n: 1,
+        ...(dalle
+          ? { size: input.size === "1024x1536" ? "1024x1792" : input.size === "1536x1024" ? "1792x1024" : "1024x1024", quality: input.quality === "high" ? "hd" : "standard", response_format: "b64_json" }
+          : { size: input.size, quality: input.quality }),
+      } as any);
+      const b64 = result?.data?.[0]?.b64_json;
+      if (!b64) throw new Error("Rasm qaytmadi.");
+      workingModel = model;
+      return b64;
+    } catch (error: any) {
+      lastError = error;
+      const notAvailable = error?.status === 404 || /does not exist|not found|model|verified|access/i.test(String(error?.message));
+      if (!notAvailable) throw error;
+    }
+  }
+  throw Object.assign(new Error(String(lastError?.message || "Rasm modeli topilmadi")), { status: 502 });
+}
 
 export function registerProductionRoutes(app: Express) {
   const wrap = (fn: (req: Request, res: Response) => Promise<void>) => async (req: Request, res: Response) => {
@@ -50,21 +80,13 @@ export function registerProductionRoutes(app: Express) {
     if (used > mediaLibraryLimit() - 30 * 1024 * 1024) return void res.status(413).json({ error: "Kutubxonada joy kam." });
     imageBusy++;
     try {
-      const result: any = await openai().images.generate({
-        model: process.env.MEDIA_IMAGE_MODEL || "gpt-image-1",
-        prompt: input.prompt,
-        size: input.size,
-        quality: input.quality,
-        n: 1,
-      } as any);
-      const b64 = result?.data?.[0]?.b64_json;
-      if (!b64) throw Object.assign(new Error("Rasm qaytmadi."), { status: 502 });
+      const b64 = await generateImageB64(input);
       const data = Buffer.from(b64, "base64");
       const row = (await pool.query(
         "INSERT INTO media_assets(name,mime_type,size,data) VALUES($1,'image/png',$2,$3) RETURNING id,name,mime_type,size,created_at",
         [input.name.replace(/\.png$/i, "") + ".png", data.length, data],
       )).rows[0];
-      res.status(201).json(row);
+      res.status(201).json({ ...row, model: workingModel });
     } finally {
       imageBusy--;
     }
