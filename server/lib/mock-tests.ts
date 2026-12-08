@@ -156,6 +156,16 @@ function entriesFor(history: MockEntry[], chat: string, primary: string, n: numb
     .filter((e) => isTme(e.pdf));
 }
 
+export function mockKeyboard(lUrl: string, rUrl: string, pdfUrl: string, checkUrl: string, contentsUrl: string) {
+  return {
+    inline_keyboard: [
+      [{ text: "🎧 Tinglash — online", url: lUrl }, { text: "📕 O‘qish — online", url: rUrl }],
+      [{ text: "⬇️ PDF shakli", url: pdfUrl }, { text: "✅ Javoblarni tekshirish", url: checkUrl }],
+      [{ text: "📚 Mundarija", url: contentsUrl }],
+    ],
+  };
+}
+
 interface SendCtx { n: number; live: boolean; when: Date; cover: Buffer; pdf: Buffer; lUrl: string; rUrl: string; checkUrl: string; allUrl: string; history: MockEntry[]; primary: string; pageStart: number; prevPageUrl: string }
 /** Bitta kanalga to'g'ridan-to'g'ri (forwardsiz): avval PDF, so'ng rasmli post. */
 async function sendToChat(chat: string, c: SendCtx) {
@@ -171,15 +181,12 @@ async function sendToChat(chat: string, c: SendCtx) {
   photoForm.set("chat_id", chat);
   photoForm.set("caption", mockPostCaption({ n: c.n, dateText: tashkentDateText(c.when, false), entries, prevPageUrl: chat === c.primary ? c.prevPageUrl : "", test: !c.live }));
   photoForm.set("parse_mode", "HTML");
-  photoForm.set("reply_markup", JSON.stringify({
-    inline_keyboard: [
-      [{ text: "🎧 Tinglash — online", url: c.lUrl }, { text: "📕 O‘qish — online", url: c.rUrl }],
-      [{ text: "⬇️ PDF shakli", url: pdfUrl }, { text: "✅ Javoblarni tekshirish", url: c.checkUrl }],
-      [{ text: "📚 Mundarija", url: c.allUrl }],
-    ],
-  }));
+  photoForm.set("reply_markup", JSON.stringify(mockKeyboard(c.lUrl, c.rUrl, pdfUrl, c.checkUrl, c.allUrl)));
   photoForm.set("photo", new Blob([c.cover], { type: "image/jpeg" }), `mock-${c.n}.jpg`);
   const photo = await tg("sendPhoto", photoForm);
+  // «Mundarija» tugmasi shu postning o'ziga (izohidagi mundarijaga) olib boradi — havola yuborilgandan keyin ma'lum bo'ladi.
+  await tg("editMessageReplyMarkup", { chat_id: chat, message_id: photo.message_id,
+    reply_markup: mockKeyboard(c.lUrl, c.rUrl, pdfUrl, c.checkUrl, messageUrl(photo.chat, photo.message_id)) }).catch(() => undefined);
   return { chat: pMsg.chat, pdf: pMsg.message_id, cover: photo.message_id, ids: [pMsg.message_id, photo.message_id], urls: { pdf: pdfUrl, post: messageUrl(photo.chat, photo.message_id) } };
 }
 
@@ -386,6 +393,23 @@ export function registerMockRoutes(app: Express) {
     await pool.query("UPDATE mock_test_runs SET status='scheduled', scheduled_at=now(), messages='{}', error=NULL, sent_at=NULL WHERE id=$1", [id]);
     void deliverMockRun(id);
     res.json({ ok: true });
+  }));
+  // Chiqqan postning tugmalarini yangilash (postni o'chirmasdan): «Mundarija» → shu kanaldagi postning o'zi.
+  app.post("/api/mock-tests/runs/:id/buttons", requireAdmin, route(async (req, res) => {
+    const id = idSchema.parse(req.params.id);
+    const run = (await pool.query("SELECT * FROM mock_test_runs WHERE id=$1 AND status='sent'", [id])).rows[0];
+    if (!run) return void res.status(404).json({ error: "Yuborilgan post topilmadi" });
+    const config = await getMockConfig();
+    const base = config.arabictestUrl.replace(/\/$/, "");
+    const d = run.data as { listeningId: string; readingId: string };
+    const out: Record<string, string> = {};
+    for (const [chat, v] of Object.entries<any>(run.messages?.chats || {})) {
+      if (!v?.cover || !v?.urls) continue;
+      await tg("editMessageReplyMarkup", { chat_id: chat, message_id: v.cover,
+        reply_markup: mockKeyboard(`${base}/listening-test/${d.listeningId}`, `${base}/reading-test/${d.readingId}`, v.urls.pdf, `${base}/tekshirish/${d.listeningId},${d.readingId}`, v.urls.post) });
+      out[chat] = v.urls.post;
+    }
+    res.json({ ok: true, contents: out });
   }));
   app.post("/api/mock-tests/runs/:id/cancel", requireAdmin, route(async (req, res) => {
     const id = idSchema.parse(req.params.id);
