@@ -8,7 +8,7 @@ import { requireAdmin } from "../modules/media/security";
 import { tg, messageUrl } from "./weekly-tests";
 import { renderMockCover } from "./mock-cover";
 
-export interface MockEntry { n: number; listening?: string; reading?: string; pdf?: string; post?: string }
+export interface MockEntry { n: number; listening?: string; reading?: string; pdf?: string; post?: string; chats?: Record<string, { pdf: string; post: string }> }
 export interface MockConfig {
   enabled: boolean;
   primaryChat: string;
@@ -50,7 +50,8 @@ const configSchema = z.object({
   pageSize: z.number().int().min(3).max(30),
   pageStart: z.number().int().min(1),
   prevPageUrl: z.union([urlSchema, z.literal("")]),
-  history: z.array(z.object({ n: z.number().int().min(1), listening: urlSchema.optional(), reading: urlSchema.optional(), pdf: urlSchema.optional(), post: urlSchema.optional() })).max(200),
+  history: z.array(z.object({ n: z.number().int().min(1), listening: urlSchema.optional(), reading: urlSchema.optional(), pdf: urlSchema.optional(), post: urlSchema.optional(),
+    chats: z.record(z.object({ pdf: urlSchema, post: urlSchema })).optional() })).max(200),
 });
 const idSchema = z.string().uuid();
 
@@ -146,6 +147,42 @@ async function examAudioUrl(base: string, listeningId: string): Promise<string> 
   throw new Error("Imtihon audiosi 10 daqiqada tayyor bo‘lmadi");
 }
 
+const isTme = (u?: string) => !!u && /^https:\/\/t\.me\//.test(u);
+/** Shu kanal uchun mundarija: faqat shu kanalga chiqqan mocklar, har biri shu kanaldagi PDF postiga. */
+function entriesFor(history: MockEntry[], chat: string, primary: string, n: number, pageStart: number) {
+  return history
+    .filter((e) => e.n !== n && e.n >= pageStart)
+    .map((e) => ({ n: e.n, pdf: e.chats?.[chat]?.pdf || (chat === primary ? e.pdf : undefined) }))
+    .filter((e) => isTme(e.pdf));
+}
+
+interface SendCtx { n: number; live: boolean; when: Date; cover: Buffer; pdf: Buffer; lUrl: string; rUrl: string; checkUrl: string; allUrl: string; history: MockEntry[]; primary: string; pageStart: number; prevPageUrl: string }
+/** Bitta kanalga to'g'ridan-to'g'ri (forwardsiz): avval PDF, so'ng rasmli post. */
+async function sendToChat(chat: string, c: SendCtx) {
+  const pdfForm = new FormData();
+  pdfForm.set("chat_id", chat);
+  pdfForm.set("caption", `📄 <b>${c.live ? "" : "SINOV · "}MOCK TEST № ${c.n}</b> — o‘quvchilar uchun PDF\nTinglash + O‘qish, 70 savol. Audio va javoblarni tekshirish — PDF ichidagi QR kodlar orqali.\n\n#mock_test #pdf`);
+  pdfForm.set("parse_mode", "HTML");
+  pdfForm.set("document", new Blob([c.pdf], { type: "application/pdf" }), `Mock test ${c.n} - Zamonaviy Talim.pdf`);
+  const pMsg = await tg("sendDocument", pdfForm);
+  const pdfUrl = messageUrl(pMsg.chat, pMsg.message_id);
+  const entries = [...entriesFor(c.history, chat, c.primary, c.n, c.pageStart), { n: c.n, pdf: pdfUrl }];
+  const photoForm = new FormData();
+  photoForm.set("chat_id", chat);
+  photoForm.set("caption", mockPostCaption({ n: c.n, dateText: tashkentDateText(c.when, false), entries, prevPageUrl: chat === c.primary ? c.prevPageUrl : "", test: !c.live }));
+  photoForm.set("parse_mode", "HTML");
+  photoForm.set("reply_markup", JSON.stringify({
+    inline_keyboard: [
+      [{ text: "🎧 Tinglash — online", url: c.lUrl }, { text: "📕 O‘qish — online", url: c.rUrl }],
+      [{ text: "⬇️ PDF shakli", url: pdfUrl }, { text: "✅ Javoblarni tekshirish", url: c.checkUrl }],
+      [{ text: "📚 Mundarija", url: c.allUrl }],
+    ],
+  }));
+  photoForm.set("photo", new Blob([c.cover], { type: "image/jpeg" }), `mock-${c.n}.jpg`);
+  const photo = await tg("sendPhoto", photoForm);
+  return { chat: pMsg.chat, pdf: pMsg.message_id, cover: photo.message_id, ids: [pMsg.message_id, photo.message_id], urls: { pdf: pdfUrl, post: messageUrl(photo.chat, photo.message_id) } };
+}
+
 const busy = new Set<string>();
 
 export async function deliverMockRun(runId: string) {
@@ -180,21 +217,6 @@ export async function deliverMockRun(runId: string) {
       ]);
       if (pdf.subarray(0, 5).toString() !== "%PDF-") throw new Error("PDF fayl emas");
 
-      // 1. O'quvchilar uchun PDF
-      const pdfForm = new FormData();
-      pdfForm.set("chat_id", chat);
-      pdfForm.set("caption", `📄 <b>${live ? "" : "SINOV · "}MOCK TEST № ${n}</b> — o‘quvchilar uchun PDF\nTinglash + O‘qish, 70 savol. Audio va javoblarni tekshirish — PDF ichidagi QR kodlar orqali.\n\n#mock_test #pdf`);
-      pdfForm.set("parse_mode", "HTML");
-      pdfForm.set("document", new Blob([pdf], { type: "application/pdf" }), `Mock test ${n} - Zamonaviy Talim.pdf`);
-      const pMsg = await tg("sendDocument", pdfForm);
-      sentAny = true;
-      msgs.chat = pMsg.chat;
-      msgs.pdf = pMsg.message_id;
-      msgs.all.push(pMsg.message_id);
-      await save();
-      const pdfMsgUrl = messageUrl(msgs.chat, msgs.pdf);
-
-      // 2. Rasmli post: ma'lumot + ichki mundarija + tugmalar
       let pageStart = config.pageStart;
       let prevPageUrl = config.prevPageUrl;
       if (live && n >= pageStart + config.pageSize) {
@@ -202,45 +224,35 @@ export async function deliverMockRun(runId: string) {
         if (last?.post) prevPageUrl = last.post;
         pageStart = n;
       }
-      // Mundarijada faqat kanalga chiqqan mocklar (har biri kanaldagi PDF postiga bog'lanadi) va hozirgisi.
-      const posted = config.history.filter((e) => e.n !== n && e.n >= pageStart && e.post && /^https:\/\/t\.me\//.test(e.pdf || ""));
-      const entries = [...posted, { n, listening: lUrl, reading: rUrl, pdf: pdfMsgUrl }];
-      const photoForm = new FormData();
-      photoForm.set("chat_id", chat);
-      photoForm.set("caption", mockPostCaption({ n, dateText: tashkentDateText(new Date(run.scheduled_at), false), entries, prevPageUrl, test: !live }));
-      photoForm.set("parse_mode", "HTML");
-      photoForm.set("reply_markup", JSON.stringify({
-        inline_keyboard: [
-          [{ text: "🎧 Tinglash — online", url: lUrl }, { text: "📕 O‘qish — online", url: rUrl }],
-          [{ text: "⬇️ PDF shakli", url: pdfMsgUrl }, { text: "✅ Javoblarni tekshirish", url: checkUrl }],
-          [{ text: "📚 Mundarija", url: config.allTestsUrl }],
-        ],
-      }));
-      photoForm.set("photo", new Blob([cover], { type: "image/jpeg" }), `mock-${n}.jpg`);
-      const photo = await tg("sendPhoto", photoForm);
-      msgs.cover = photo.message_id;
-      msgs.all.push(photo.message_id);
-      const urls = { post: messageUrl(msgs.chat, msgs.cover), pdf: pdfMsgUrl };
-      msgs.urls = { ...urls, listening: lUrl, reading: rUrl };
+      const ctx: SendCtx = { n, live, when: new Date(run.scheduled_at), cover, pdf, lUrl, rUrl, checkUrl, allUrl: config.allTestsUrl, history: config.history, primary: chat, pageStart, prevPageUrl };
+      // Har bir kanalga alohida (forward emas): avval asosiy kanal, so'ng qolganlari.
+      msgs.chats = {};
+      const first = await sendToChat(chat, ctx);
+      sentAny = true;
+      msgs.chats[chat] = first;
+      msgs.chat = first.chat;
+      msgs.pdf = first.pdf;
+      msgs.cover = first.cover;
+      msgs.all = first.ids;
+      msgs.urls = { ...first.urls, listening: lUrl, reading: rUrl };
       await save();
-
-      // 3. Forward
-      msgs.forwards = {};
+      const urls = first.urls;
       for (const target of run.forward_chats as string[]) {
         try {
-          await new Promise((s) => setTimeout(s, 2000));
-          const res = await tg("forwardMessages", { chat_id: target, from_chat_id: chat, message_ids: [...msgs.all].sort((a, b) => a - b) });
-          msgs.forwards[target] = { ok: true, ids: (res || []).map((x: any) => x.message_id) };
+          await new Promise((s) => setTimeout(s, 1500));
+          msgs.chats[target] = await sendToChat(target, ctx);
         } catch (e: any) {
-          msgs.forwards[target] = { ok: false, error: String(e?.message || e).slice(0, 300) };
+          msgs.chats[target] = { error: String(e?.message || e).slice(0, 300) };
         }
         await save();
       }
+      const chatLinks: Record<string, { pdf: string; post: string }> = {};
+      for (const [k, v] of Object.entries<any>(msgs.chats)) if (v?.urls) chatLinks[k] = v.urls;
 
       await pool.query("UPDATE mock_test_runs SET status='sent', sent_at=now(), error=NULL WHERE id=$1", [runId]);
       if (live) {
         const fresh = await getMockConfig();
-        await saveMockConfig({ ...fresh, pageStart, prevPageUrl, history: [...fresh.history.filter((e) => e.n !== n), { n, listening: lUrl, reading: rUrl, pdf: urls.pdf, post: urls.post }].sort((a, b) => a.n - b.n) });
+        await saveMockConfig({ ...fresh, pageStart, prevPageUrl, history: [...fresh.history.filter((e) => e.n !== n), { n, listening: lUrl, reading: rUrl, pdf: urls.pdf, post: urls.post, chats: chatLinks }].sort((a, b) => a.n - b.n) });
       }
       console.log(`✓ Mock ${n} (${run.mode}) yuborildi: ${chat}`);
     } catch (error: any) {
@@ -321,8 +333,8 @@ export function registerMockRoutes(app: Express) {
     if (!live) void deliverMockRun(run.id);
     res.json({ id: run.id });
   }));
-  // Chiqqan postni tuzatish: asl izohni qayta tuzadi (faqat o'zidan oldin chiqqan mocklar bilan),
-  // asl xabarni tahrirlaydi, eski forwardlarni o'chirib, qayta forward qiladi (forwardni tahrirlab bo'lmaydi).
+  // Chiqqan postni tuzatish: asosiy kanaldagi izohni qayta tuzib tahrirlaydi; boshqa kanallardagi eski
+  // xabarlarni (forward yoki to'g'ridan-to'g'ri) o'chirib, o'sha kanalga to'g'ridan-to'g'ri qayta yuboradi.
   app.post("/api/mock-tests/runs/:id/refresh", requireAdmin, route(async (req, res) => {
     const id = idSchema.parse(req.params.id);
     const run = (await pool.query("SELECT * FROM mock_test_runs WHERE id=$1 AND status='sent'", [id])).rows[0];
@@ -331,19 +343,30 @@ export function registerMockRoutes(app: Express) {
     const msgs = run.messages || {};
     const n: number = run.number;
     const live = run.mode === "live";
-    const posted = config.history.filter((e) => e.n < n && e.post && /^https:\/\/t\.me\//.test(e.pdf || ""));
-    const entries = [...posted, { n, pdf: msgs.urls?.pdf }];
-    const caption = mockPostCaption({ n, dateText: tashkentDateText(new Date(run.scheduled_at), false), entries, test: !live });
-    await tg("editMessageCaption", { chat_id: run.primary_chat, message_id: msgs.cover, caption, parse_mode: "HTML" });
-    const forwards: any = {};
-    for (const [target, f] of Object.entries<any>(msgs.forwards || {})) {
-      for (const mid of f?.ids || []) await tg("deleteMessage", { chat_id: target, message_id: mid }).catch(() => undefined);
-      const resFw = await tg("forwardMessages", { chat_id: target, from_chat_id: run.primary_chat, message_ids: [...msgs.all].sort((a: number, b: number) => a - b) });
-      forwards[target] = { ok: true, ids: (resFw || []).map((x: any) => x.message_id) };
+    const primary = run.primary_chat as string;
+    const base = config.arabictestUrl.replace(/\/$/, "");
+    const d = run.data as { listeningId: string; readingId: string; pdfPath: string };
+    const entries = [...entriesFor(config.history, primary, primary, n, 1).filter((e) => e.n < n), { n, pdf: msgs.urls?.pdf }];
+    await tg("editMessageCaption", { chat_id: primary, message_id: msgs.cover, parse_mode: "HTML",
+      caption: mockPostCaption({ n, dateText: tashkentDateText(new Date(run.scheduled_at), false), entries, test: !live }) });
+    const [cover, pdf] = await Promise.all([renderMockCover({ number: n, dateText: tashkentDateText(new Date(run.scheduled_at)) }), fetchBuffer(base + d.pdfPath)]);
+    const ctx: SendCtx = { n, live, when: new Date(run.scheduled_at), cover, pdf, lUrl: `${base}/listening-test/${d.listeningId}`, rUrl: `${base}/reading-test/${d.readingId}`,
+      checkUrl: `${base}/tekshirish/${d.listeningId},${d.readingId}`, allUrl: config.allTestsUrl, history: config.history.filter((e) => e.n < n), primary, pageStart: 1, prevPageUrl: "" };
+    msgs.chats = msgs.chats || {};
+    const out: Record<string, any> = {};
+    for (const target of run.forward_chats as string[]) {
+      const old = [...(msgs.forwards?.[target]?.ids || []), ...(msgs.chats?.[target]?.ids || [])];
+      for (const mid of old) await tg("deleteMessage", { chat_id: target, message_id: mid }).catch(() => undefined);
+      msgs.chats[target] = await sendToChat(target, ctx);
+      out[target] = msgs.chats[target].urls;
     }
-    msgs.forwards = forwards;
+    delete msgs.forwards;
     await pool.query("UPDATE mock_test_runs SET messages=$2 WHERE id=$1", [id, JSON.stringify(msgs)]);
-    res.json({ ok: true, forwards });
+    if (live) {
+      const fresh = await getMockConfig();
+      await saveMockConfig({ ...fresh, history: fresh.history.map((e) => (e.n === n ? { ...e, chats: { ...(e.chats || {}), [primary]: { pdf: msgs.urls.pdf, post: msgs.urls.post }, ...out } } : e)) });
+    }
+    res.json({ ok: true, sent: out });
   }));
   app.post("/api/mock-tests/runs/:id/cancel", requireAdmin, route(async (req, res) => {
     const id = idSchema.parse(req.params.id);
