@@ -78,6 +78,8 @@ app.use((req, res, next) => {
     startReadingScheduler();
     const { startWeeklyScheduler } = await import("./lib/weekly-tests");
     startWeeklyScheduler();
+    const { startMockScheduler } = await import("./lib/mock-tests");
+    startMockScheduler();
   }
 
   await registerRoutes(httpServer, app);

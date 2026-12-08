@@ -148,7 +148,7 @@ async function saveWeeklyConfig(config: WeeklyConfig) {
 
 // ─── Telegram ──────────────────────────────────────────────────────────────────
 
-async function tg(method: string, body: Record<string, unknown> | FormData): Promise<any> {
+export async function tg(method: string, body: Record<string, unknown> | FormData): Promise<any> {
   const token = BOT_TOKEN();
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN sozlanmagan");
   const isForm = body instanceof FormData;
@@ -170,7 +170,7 @@ async function tg(method: string, body: Record<string, unknown> | FormData): Pro
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-function messageUrl(chat: any, messageId: number): string {
+export function messageUrl(chat: any, messageId: number): string {
   if (chat?.username) return `https://t.me/${chat.username}/${messageId}`;
   const id = String(chat?.id || "").replace(/^-100/, "");
   return `https://t.me/c/${id}/${messageId}`;
