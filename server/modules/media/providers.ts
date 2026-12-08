@@ -203,6 +203,18 @@ export async function verifyAccount(account: Account) {
   if (!r.items?.[0]) throw new PublishError("YouTube kanali topilmadi.");
   return { external_id: r.items[0].id, name: r.items[0].snippet.title };
 }
+// {{prev:POST_ID|zaxira_havola}} — o'sha postning shu kanaldagi havolasi (seriya mundarijasi uchun).
+async function resolvePrevLinks(text: string, accountId: string) {
+  const refs = Array.from(text.matchAll(/\{\{prev:([0-9a-f-]{36})(?:\|([^}]*))?\}\}/g));
+  for (const m of refs) {
+    const row = (await pool.query(
+      "SELECT external_url FROM media_deliveries WHERE post_id=$1 AND account_id=$2 AND status='published' AND external_url IS NOT NULL",
+      [m[1], accountId],
+    )).rows[0];
+    text = text.replace(m[0], row?.external_url || m[2] || "https://t.me/zamonaviymedia");
+  }
+  return text;
+}
 export async function publish(
   post: MediaPost,
   account: Account,
@@ -210,9 +222,10 @@ export async function publish(
   state: State,
   save: (state: State) => Promise<void>,
 ) {
-  const caption =
+  const raw =
     post.variants[account.platform as "telegram" | "instagram" | "youtube"] ??
     post.caption;
+  const caption = await resolvePrevLinks(raw, account.id);
   if (account.platform === "telegram") {
     const common = { chat_id: account.external_id };
     let r: any;
