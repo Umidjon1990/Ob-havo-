@@ -368,6 +368,25 @@ export function registerMockRoutes(app: Express) {
     }
     res.json({ ok: true, sent: out });
   }));
+  // Chiqqan postni butunlay qayta yuborish: qolgan eski xabarlarni o'chiradi, mundarijadagi yozuvini olib tashlaydi
+  // va postni darhol (yangi tartibda — har kanalga to'g'ridan-to'g'ri) qayta chiqaradi.
+  app.post("/api/mock-tests/runs/:id/resend", requireAdmin, route(async (req, res) => {
+    const id = idSchema.parse(req.params.id);
+    const run = (await pool.query("SELECT * FROM mock_test_runs WHERE id=$1 AND status IN ('sent','failed')", [id])).rows[0];
+    if (!run) return void res.status(404).json({ error: "Qayta yuboriladigan post topilmadi" });
+    const msgs = run.messages || {};
+    const del = async (chat: string, ids: number[]) => { for (const m of ids || []) await tg("deleteMessage", { chat_id: chat, message_id: m }).catch(() => undefined); };
+    await del(run.primary_chat, msgs.all);
+    for (const [chat, f] of Object.entries<any>(msgs.forwards || {})) await del(chat, f?.ids);
+    for (const [chat, f] of Object.entries<any>(msgs.chats || {})) if (chat !== run.primary_chat) await del(chat, f?.ids);
+    if (run.mode === "live") {
+      const fresh = await getMockConfig();
+      await saveMockConfig({ ...fresh, history: fresh.history.map((e) => (e.n === run.number ? { n: e.n, listening: e.listening, reading: e.reading } : e)) });
+    }
+    await pool.query("UPDATE mock_test_runs SET status='scheduled', scheduled_at=now(), messages='{}', error=NULL, sent_at=NULL WHERE id=$1", [id]);
+    void deliverMockRun(id);
+    res.json({ ok: true });
+  }));
   app.post("/api/mock-tests/runs/:id/cancel", requireAdmin, route(async (req, res) => {
     const id = idSchema.parse(req.params.id);
     const r = await pool.query("UPDATE mock_test_runs SET status='cancelled' WHERE id=$1 AND status IN ('scheduled','failed_before_send') RETURNING id", [id]);
