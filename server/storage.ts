@@ -2,6 +2,7 @@ import { db } from "./db";
 import { users, weatherCache, userProgress, botSettings, channels, newsChannels, listeningChannels, readingChannels, voiceProfiles, learningContentHistory, learningDeliveryClaims, learningTests } from "@shared/schema";
 import type { User, InsertUser, WeatherCache, InsertWeatherCache, UserProgress, InsertUserProgress, BotSettings, InsertBotSettings, Channel, InsertChannel, NewsChannel, InsertNewsChannel, ListeningChannel, InsertListeningChannel, ReadingChannel, InsertReadingChannel, VoiceProfile, LearningTest, InsertLearningTest } from "@shared/schema";
 import { and, desc, eq, gte, ilike, inArray, lte, or, sql } from "drizzle-orm";
+import { getUzbekistanDateKey } from "./lib/learning-schedule";
 
 export interface LearningTestSummary {
   id: string;
@@ -528,6 +529,8 @@ export class DatabaseStorage implements IStorage {
         hasAudio: sql<boolean>`${learningTests.audioBase64} IS NOT NULL`,
       })
       .from(learningTests)
+      // Oldindan tayyorlangan (kelajak sanali) testlar o'z kunigacha ro'yxatda ko'rinmaydi.
+      .where(lte(learningTests.testDate, getUzbekistanDateKey()))
       .orderBy(desc(learningTests.testDate), desc(learningTests.createdAt))
       .limit(Math.min(Math.max(limit, 1), 1000));
   }

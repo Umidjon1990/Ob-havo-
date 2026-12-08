@@ -534,6 +534,45 @@ export async function weeklyTick(now = new Date()) {
   if (run.status === "prepared" && nowMin >= target) void deliverRun(run.id);
 }
 
+// ─── Oldindan tayyorlash (masalan, 1 oylik zaxira) ─────────────────────────────
+
+export function upcomingDates(config: WeeklyConfig, days: number, from = new Date()): Array<{ dateKey: string; level: Level }> {
+  const out: Array<{ dateKey: string; level: Level }> = [];
+  const today = getUzbekistanDate(from);
+  for (let i = 0; i <= days; i++) {
+    const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i));
+    const level = config.days[String(d.getUTCDay())] as Level | undefined;
+    if (!level) continue;
+    const dateKey = d.toISOString().slice(0, 10);
+    if (i === 0) {
+      // Bugungi yuborish vaqti o'tib ketgan bo'lsa, bugunni oddiy rejalashtiruvchiga qoldiramiz.
+      const [h, m] = config.time.split(":").map(Number);
+      if (today.getUTCHours() * 60 + today.getUTCMinutes() >= h * 60 + m - PREPARE_MINUTES) continue;
+    }
+    out.push({ dateKey, level });
+  }
+  return out;
+}
+
+let aheadJob: Promise<void> | null = null;
+
+async function prepareAhead(days: number) {
+  const config = await getWeeklyConfig();
+  for (const { dateKey, level } of upcomingDates(config, days)) {
+    let run = (await pool.query("SELECT * FROM weekly_test_runs WHERE mode='live' AND date_key=$1", [dateKey])).rows[0];
+    if (!run) {
+      run = (await pool.query(
+        "INSERT INTO weekly_test_runs(mode,date_key,level,primary_chat,forward_chats) VALUES ('live',$1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING *",
+        [dateKey, level, config.primaryChat, JSON.stringify(config.forwardChats)],
+      )).rows[0];
+    }
+    if (!run || !["preparing", "prepare_failed"].includes(run.status) || busy.has(run.id)) continue;
+    await prepareSafely(run.id);
+    // Oldindan tayyorlashdagi xato kun kelganda qayta urinishga xalal bermasin.
+    await pool.query("UPDATE weekly_test_runs SET attempts=0 WHERE id=$1 AND status='prepare_failed'", [run.id]);
+  }
+}
+
 export function startWeeklyScheduler() {
   void ensureWeeklyTables().then(() => {
     setInterval(() => weeklyTick().catch((e) => console.error("Weekly tick:", e?.message || e)), 60000);
@@ -555,8 +594,9 @@ export function registerWeeklyRoutes(app: Express) {
   };
   app.get("/api/weekly-tests", requireAdmin, route(async (_req, res) => {
     const config = await getWeeklyConfig();
-    const runs = (await pool.query("SELECT id,mode,date_key,level,number,status,attempts,primary_chat,forward_chats,listening_test_id,reading_test_id,messages,error,created_at,sent_at FROM weekly_test_runs ORDER BY created_at DESC LIMIT 30")).rows;
-    res.json({ config, runs, preview: buildAnnouncement(config, config.history, config.prevPageUrl, config.pageStart) });
+    const runs = (await pool.query("SELECT id,mode,date_key,level,number,status,attempts,primary_chat,forward_chats,listening_test_id,reading_test_id,messages,error,created_at,sent_at FROM weekly_test_runs ORDER BY created_at DESC LIMIT 40")).rows;
+    runs.sort((a: any, b: any) => String(b.date_key).localeCompare(String(a.date_key)) || +new Date(b.created_at) - +new Date(a.created_at));
+    res.json({ config, runs, today: getUzbekistanDateKey(), aheadRunning: Boolean(aheadJob), preview: buildAnnouncement(config, config.history, config.prevPageUrl, config.pageStart) });
   }));
   app.put("/api/weekly-tests/config", requireAdmin, route(async (req, res) => {
     const config = configSchema.parse(req.body) as WeeklyConfig;
@@ -576,13 +616,28 @@ export function registerWeeklyRoutes(app: Express) {
     })();
     res.json({ id: run.id });
   }));
+  app.post("/api/weekly-tests/prepare-ahead", requireAdmin, route(async (req, res) => {
+    const { days } = z.object({ days: z.number().int().min(1).max(45).default(30) }).parse(req.body || {});
+    const config = await getWeeklyConfig();
+    const dates = upcomingDates(config, days);
+    if (!aheadJob) {
+      aheadJob = prepareAhead(days)
+        .catch((e) => console.error("Oldindan tayyorlash:", e?.message || e))
+        .finally(() => { aheadJob = null; });
+    }
+    res.json({ dates });
+  }));
   // Tayyorlangan testni yuborish yoki qayta tayyorlash (masalan, xatodan keyin).
   app.post("/api/weekly-tests/runs/:id/retry", requireAdmin, route(async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const run = (await pool.query("SELECT * FROM weekly_test_runs WHERE id=$1", [id])).rows[0];
     if (!run) return void res.status(404).json({ error: "Topilmadi" });
     if (run.status === "prepare_failed") void prepareSafely(id).then(() => (run.mode === "test" ? deliverRun(id) : undefined));
-    else if (run.status === "prepared") void deliverRun(id);
+    else if (run.status === "prepared") {
+      if (run.mode === "live" && run.date_key > getUzbekistanDateKey())
+        return void res.status(409).json({ error: "Bu test o‘z kunida avtomatik chiqadi; oldinroq yuborib bo‘lmaydi (raqam va mundarija tartibi buziladi)." });
+      void deliverRun(id);
+    }
     else return void res.status(409).json({ error: "Bu holatda qayta urinib bo‘lmaydi (yarim yuborilgan post dublikat bo‘lmasligi uchun)." });
     res.json({ ok: true });
   }));

@@ -22,6 +22,8 @@ type Run = {
   id: string;
   mode: "live" | "test";
   date_key: string;
+  listening_test_id?: string | null;
+  reading_test_id?: string | null;
   level: Level;
   number: number | null;
   status: string;
@@ -64,21 +66,25 @@ export default function WeeklyTestsPanel() {
   const [testChat, setTestChat] = useState("@ARABICNEWSKANALI");
   const [testLevel, setTestLevel] = useState<Level>("A1A2");
   const [testForward, setTestForward] = useState(true);
+  const [today, setToday] = useState("");
+  const [aheadRunning, setAheadRunning] = useState(false);
 
   const load = async () => {
-    const d = await api<{ config: Config; runs: Run[] }>("/api/weekly-tests");
+    const d = await api<{ config: Config; runs: Run[]; today: string; aheadRunning: boolean }>("/api/weekly-tests");
     setConfig(d.config);
     setRuns(d.runs);
+    setToday(d.today);
+    setAheadRunning(d.aheadRunning);
     setHistory(JSON.stringify(d.config.history, null, 1));
   };
   useEffect(() => {
     load().catch((e) => setMsg(e.message));
   }, []);
   useEffect(() => {
-    if (!runs.some((r) => ["preparing", "sending", "prepared"].includes(r.status))) return;
+    if (!aheadRunning && !runs.some((r) => ["preparing", "sending"].includes(r.status))) return;
     const t = setInterval(() => load().catch(() => undefined), 8000);
     return () => clearInterval(t);
-  }, [runs]);
+  }, [runs, aheadRunning]);
 
   if (!config) return <section className="media-panel">{msg || "Haftalik testlar yuklanmoqda…"}</section>;
   const set = (patch: Partial<Config>) => setConfig({ ...config, ...patch });
@@ -107,6 +113,19 @@ export default function WeeklyTestsPanel() {
         forwardTo: testForward ? [testChat.trim()] : [],
       });
       setMsg("Sinov boshlandi: testlar 2–4 daqiqada tayyorlanib, kanalga chiqadi.");
+      await load();
+    } catch (e: any) {
+      setMsg(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const prepareAhead = async () => {
+    setBusy(true);
+    setMsg("");
+    try {
+      const d = await api<{ dates: Array<{ dateKey: string }> }>("/api/weekly-tests/prepare-ahead", "POST", { days: 30 });
+      setMsg(`${d.dates.length} ta kun uchun testlar navbat bilan tayyorlanmoqda (har biri 2–3 daqiqa).`);
       await load();
     } catch (e: any) {
       setMsg(e.message);
@@ -254,7 +273,18 @@ export default function WeeklyTestsPanel() {
         </button>
       </div>
 
-      <h2 style={{ marginTop: 24 }}>So‘nggi yuborishlar</h2>
+      <h2 style={{ marginTop: 24 }}>Oldindan tayyorlash</h2>
+      <p className="media-subtle">
+        Keyingi 30 kundagi barcha test kunlari uchun testlar hozir tuziladi va o‘z kunida, belgilangan soatda avtomatik chiqadi.
+        Saytdagi ro‘yxatda ular faqat o‘z kunidan boshlab ko‘rinadi.
+      </p>
+      <div className="media-actions">
+        <button className="media-btn secondary" disabled={busy || aheadRunning} onClick={() => void prepareAhead()}>
+          {aheadRunning ? "Tayyorlanmoqda…" : "1 oylik testlarni tayyorlash"}
+        </button>
+      </div>
+
+      <h2 style={{ marginTop: 24 }}>Rejadagi va so‘nggi yuborishlar</h2>
       {!runs.length && <p className="media-subtle">Hali yuborish bo‘lmagan.</p>}
       {runs.map((r) => (
         <div key={r.id} className="media-list-item" style={{ display: "block", padding: "10px 0", borderBottom: "1px solid #e5e7eb" }}>
@@ -266,12 +296,18 @@ export default function WeeklyTestsPanel() {
             <span className={"media-chip " + (r.status === "sent" ? "published" : r.status.includes("fail") ? "failed" : "scheduled")}>
               {STATUS[r.status] || r.status}
             </span>
-            {(r.status === "prepare_failed" || r.status === "prepared") && (
+            {(r.status === "prepare_failed" || (r.status === "prepared" && !(r.mode === "live" && r.date_key > today))) && (
               <button className="media-btn small secondary" onClick={() => void retry(r.id)}>
                 {r.status === "prepared" ? "Hozir yuborish" : "Qayta urinish"}
               </button>
             )}
           </div>
+          {r.status === "prepared" && r.listening_test_id && (
+            <div className="media-subtle flex flex-wrap gap-3">
+              <a href={`${config.siteUrl}/testlar/mini/${r.listening_test_id}`} target="_blank" rel="noreferrer">Tinglashni ko‘rish</a>
+              <a href={`${config.siteUrl}/testlar/mini/${r.reading_test_id}`} target="_blank" rel="noreferrer">O‘qishni ko‘rish</a>
+            </div>
+          )}
           {r.error && <div className="media-subtle" style={{ color: "#b91c1c" }}>{r.error}</div>}
           {r.messages?.urls && (
             <div className="media-subtle flex flex-wrap gap-3">
