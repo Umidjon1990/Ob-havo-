@@ -202,7 +202,9 @@ export async function deliverMockRun(runId: string) {
         if (last?.post) prevPageUrl = last.post;
         pageStart = n;
       }
-      const entries = [...config.history.filter((e) => e.n !== n && e.n >= pageStart), { n, listening: lUrl, reading: rUrl, pdf: pdfMsgUrl }];
+      // Mundarijada faqat kanalga chiqqan mocklar (har biri kanaldagi PDF postiga bog'lanadi) va hozirgisi.
+      const posted = config.history.filter((e) => e.n !== n && e.n >= pageStart && e.post && /^https:\/\/t\.me\//.test(e.pdf || ""));
+      const entries = [...posted, { n, listening: lUrl, reading: rUrl, pdf: pdfMsgUrl }];
       const photoForm = new FormData();
       photoForm.set("chat_id", chat);
       photoForm.set("caption", mockPostCaption({ n, dateText: tashkentDateText(new Date(run.scheduled_at), false), entries, prevPageUrl, test: !live }));
