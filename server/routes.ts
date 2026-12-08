@@ -1,6 +1,7 @@
 import type { Express, NextFunction, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { registerWeeklyRoutes } from "./lib/weekly-tests";
+import { registerProductionRoutes } from "./modules/media/production";
 import { requireAdmin, issueSession, revokeSession, isAuthenticated, sameOrigin, equalSecret } from "./modules/media/security";
 import { registerMediaRoutes } from "./modules/media/routes";
 import { storage } from "./storage";
@@ -107,6 +108,7 @@ export async function registerRoutes(
   
   registerMediaRoutes(app);
   registerWeeklyRoutes(app);
+  registerProductionRoutes(app);
   registerMiniTestApi(app, {
     list: (limit) => storage.listMiniTests(limit),
     get: (id) => storage.getLearningTest(id),
