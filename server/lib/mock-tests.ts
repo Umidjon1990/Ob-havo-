@@ -321,6 +321,30 @@ export function registerMockRoutes(app: Express) {
     if (!live) void deliverMockRun(run.id);
     res.json({ id: run.id });
   }));
+  // Chiqqan postni tuzatish: asl izohni qayta tuzadi (faqat o'zidan oldin chiqqan mocklar bilan),
+  // asl xabarni tahrirlaydi, eski forwardlarni o'chirib, qayta forward qiladi (forwardni tahrirlab bo'lmaydi).
+  app.post("/api/mock-tests/runs/:id/refresh", requireAdmin, route(async (req, res) => {
+    const id = idSchema.parse(req.params.id);
+    const run = (await pool.query("SELECT * FROM mock_test_runs WHERE id=$1 AND status='sent'", [id])).rows[0];
+    if (!run) return void res.status(404).json({ error: "Yuborilgan post topilmadi" });
+    const config = await getMockConfig();
+    const msgs = run.messages || {};
+    const n: number = run.number;
+    const live = run.mode === "live";
+    const posted = config.history.filter((e) => e.n < n && e.post && /^https:\/\/t\.me\//.test(e.pdf || ""));
+    const entries = [...posted, { n, pdf: msgs.urls?.pdf }];
+    const caption = mockPostCaption({ n, dateText: tashkentDateText(new Date(run.scheduled_at), false), entries, test: !live });
+    await tg("editMessageCaption", { chat_id: run.primary_chat, message_id: msgs.cover, caption, parse_mode: "HTML" });
+    const forwards: any = {};
+    for (const [target, f] of Object.entries<any>(msgs.forwards || {})) {
+      for (const mid of f?.ids || []) await tg("deleteMessage", { chat_id: target, message_id: mid }).catch(() => undefined);
+      const resFw = await tg("forwardMessages", { chat_id: target, from_chat_id: run.primary_chat, message_ids: [...msgs.all].sort((a: number, b: number) => a - b) });
+      forwards[target] = { ok: true, ids: (resFw || []).map((x: any) => x.message_id) };
+    }
+    msgs.forwards = forwards;
+    await pool.query("UPDATE mock_test_runs SET messages=$2 WHERE id=$1", [id, JSON.stringify(msgs)]);
+    res.json({ ok: true, forwards });
+  }));
   app.post("/api/mock-tests/runs/:id/cancel", requireAdmin, route(async (req, res) => {
     const id = idSchema.parse(req.params.id);
     const r = await pool.query("UPDATE mock_test_runs SET status='cancelled' WHERE id=$1 AND status IN ('scheduled','failed_before_send') RETURNING id", [id]);
