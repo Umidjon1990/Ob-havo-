@@ -1,0 +1,134 @@
+{
+ "num": 26,
+ "title": "Kutish va umid fe’llari",
+ "hook": "Avtobusni kutdi, yomg‘irni taxmin qildi, muvaffaqiyatga umid qildi, uchishni orzu qildi. Farqi bor!",
+ "groups": {
+  "process": "Kutish va taxmin",
+  "result": "Umid va orzu"
+ },
+ "cover": "He sits on a bench looking hopefully toward the horizon at sunrise, holding a small clock in one hand, calm dreamy expression.",
+ "words": [
+  {
+   "key": "intazara",
+   "group": "process",
+   "ar": "اِنْتَظَرَ",
+   "translit": "intazara",
+   "uz": "Kutdi",
+   "nuance": "Biror kishi yoki narsa kelishini kutib turdi.",
+   "pattern": "اِنْتَظَرَ + kimni / nimani",
+   "exAr": "اِنْتَظَرَ الرَّجُلُ الْحَافِلَةَ عِشْرِينَ دَقِيقَةً.",
+   "exUz": "Erkak avtobusni yigirma daqiqa kutdi.",
+   "scene": "At a bus stop he checks his wristwatch while waiting, looking down the empty street."
+  },
+  {
+   "key": "tawaqqaa",
+   "group": "process",
+   "ar": "تَوَقَّعَ",
+   "translit": "tavaqqa'a",
+   "uz": "Taxmin qildi",
+   "nuance": "Biror narsa bo‘lishini oldindan taxmin qildi.",
+   "pattern": "تَوَقَّعَ + bo‘ladigan narsa",
+   "exAr": "تَوَقَّعَ نُزُولَ الْمَطَرِ فَأَخَذَ الْمِظَلَّةَ.",
+   "exUz": "U yomg‘ir yog‘ishini taxmin qilib, soyabonni oldi.",
+   "scene": "At his front door he looks up at grey clouds and picks up an umbrella before going out, knowing expression."
+  },
+  {
+   "key": "amala",
+   "group": "result",
+   "ar": "أَمَلَ",
+   "translit": "amala",
+   "uz": "Umid qildi",
+   "nuance": "Yaxshi narsa bo‘lishiga umid qildi; bo‘lishi mumkin.",
+   "pattern": "أَمَلَ أَنْ + ish",
+   "exAr": "أَمَلَ أَنْ يَنْجَحَ فِي الِامْتِحَانِ.",
+   "exUz": "U imtihondan o‘tishga umid qildi.",
+   "scene": "He holds an exam paper to his chest with crossed fingers and a hopeful smile outside a classroom."
+  },
+  {
+   "key": "tamanna",
+   "group": "result",
+   "ar": "تَمَنَّى",
+   "translit": "tamanna",
+   "uz": "Orzu qildi",
+   "nuance": "Ko‘pincha amalga oshishi qiyin narsani orzu qildi yoki tiladi.",
+   "pattern": "تَمَنَّى + orzu",
+   "exAr": "تَمَنَّى لَوْ كَانَ يَطِيرُ كَالطُّيُورِ.",
+   "exUz": "U qushlardek ucha olishni orzu qildi.",
+   "scene": "He lies on green grass gazing dreamily at a flock of birds flying in a bright blue sky."
+  }
+ ],
+ "rule": "اِنْتَظَرَ va تَوَقَّعَ — kutish va taxmin; أَمَلَ va تَمَنَّى — umid va orzu.",
+ "mistakes": [
+  {
+   "wrong": "اِنْتَظَرَ أَنْ يَنْجَحَ",
+   "right": "أَمَلَ أَنْ يَنْجَحَ",
+   "why": "Muvaffaqiyatga umid — أَمَلَ"
+  },
+  {
+   "wrong": "تَوَقَّعَ صَدِيقَهُ فِي الْمَحَطَّةِ",
+   "right": "اِنْتَظَرَ صَدِيقَهُ فِي الْمَحَطَّةِ",
+   "why": "Bekatda kutib turish — اِنْتَظَرَ"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Men do‘stimni kafe oldida yarim soat kutdim.",
+   "ar": "____ صَدِيقِي أَمَامَ الْمَقْهَى نِصْفَ سَاعَةٍ.",
+   "options": [
+    "تَوَقَّعْتُ",
+    "اِنْتَظَرْتُ",
+    "أَمَلْتُ",
+    "تَمَنَّيْتُ"
+   ],
+   "answer": 1,
+   "why": "Kishini kutib turish — اِنْتَظَرَ."
+  },
+  {
+   "q": "Mutaxassislar hisobotida narxlar oshishini taxmin qildi.",
+   "ar": "____ الْخُبَرَاءُ فِي تَقْرِيرِهِمْ ارْتِفَاعَ الْأَسْعَارِ.",
+   "options": [
+    "اِنْتَظَرَ",
+    "تَوَقَّعَ",
+    "شَجَّعَ",
+    "بَدَّلَ"
+   ],
+   "answer": 1,
+   "why": "Oldindan taxmin — تَوَقَّعَ."
+  },
+  {
+   "q": "U bolaligida uchuvchi bo‘lishni orzu qilardi.",
+   "ar": "____ أَنْ يُصْبِحَ طَيَّارًا فِي طُفُولَتِهِ.",
+   "options": [
+    "اِنْتَظَرَ",
+    "تَمَنَّى",
+    "تَوَقَّعَ",
+    "أَنْهَى"
+   ],
+   "answer": 1,
+   "why": "Orzu — تَمَنَّى."
+  },
+  {
+   "q": "Dehqon yaxshi hosil bo‘lishiga umid qildi.",
+   "ar": "____ الْفَلَّاحُ أَنْ يَكُونَ الْمَحْصُولُ جَيِّدًا.",
+   "options": [
+    "اِنْتَظَرَ",
+    "أَمَلَ",
+    "حَوَّلَ",
+    "فَتَّشَ"
+   ],
+   "answer": 1,
+   "why": "Yaxshi natijaga umid — أَمَلَ أَنْ."
+  }
+ ],
+ "narr": {
+  "intro": "Kutdi, taxmin qildi, umid qildi, orzu qildi. Arabchada bularning har biri alohida fe’l. Keling, farqini ko‘ramiz.",
+  "words": [
+   "Intazara — kimnidir yoki nimanidir kutib turdi.",
+   "Tavaqqa'a — bo‘lishini oldindan taxmin qildi.",
+   "Amala — yaxshi narsa bo‘lishiga umid qildi.",
+   "Tamanna — ko‘pincha qiyin narsani orzu qildi yoki tiladi."
+  ],
+  "outro": "Qisqasi: intazara va tavaqqa'a — kutish va taxmin. Amala va tamanna — umid va orzu. Endi postdagi testni ishlab ko‘ring!"
+ },
+ "code": "SF-26"
+}

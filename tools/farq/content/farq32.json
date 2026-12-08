@@ -1,0 +1,134 @@
+{
+ "num": 32,
+ "title": "«Muhim» ma’noli sifatlar",
+ "hook": "Muhim majlis, asosiy ko‘nikma, zarur narsa, shoshilinch xat. Arabchada har birining o‘z so‘zi bor!",
+ "groups": {
+  "process": "Ahamiyat",
+  "result": "Zarurat va shoshilinchlik"
+ },
+ "cover": "He points to a large bright pin on a corkboard with a few colorful blank notes (no text), serious but friendly expression.",
+ "words": [
+  {
+   "key": "muhimm",
+   "group": "process",
+   "ar": "مُهِمٌّ",
+   "translit": "muhimm",
+   "uz": "Muhim",
+   "nuance": "Ahamiyatli, e’tibor berish kerak bo‘lgan.",
+   "pattern": "مُهِمٌّ + sifatlanmishdan keyin",
+   "exAr": "هَذَا اجْتِمَاعٌ مُهِمٌّ.",
+   "exUz": "Bu muhim majlis.",
+   "scene": "He sits upright at a conference table with a serious attentive face, a few colleagues in soft focus."
+  },
+  {
+   "key": "asasi",
+   "group": "process",
+   "ar": "أَسَاسِيٌّ",
+   "translit": "asasiy",
+   "uz": "Asosiy",
+   "nuance": "Poydevor bo‘ladigan, asosiy qism.",
+   "pattern": "أَسَاسِيٌّ + sifatlanmishdan keyin",
+   "exAr": "الْقِرَاءَةُ مَهَارَةٌ أَسَاسِيَّةٌ.",
+   "exUz": "O‘qish — asosiy ko‘nikma.",
+   "scene": "He places a big solid foundation block at the base of a small tower of wooden building blocks, careful and focused."
+  },
+  {
+   "key": "daruri",
+   "group": "result",
+   "ar": "ضَرُورِيٌّ",
+   "translit": "zaruriy",
+   "uz": "Zarur",
+   "nuance": "Usiz bo‘lmaydi, albatta kerak.",
+   "pattern": "ضَرُورِيٌّ + sifatlanmishdan keyin",
+   "exAr": "الْمَاءُ ضَرُورِيٌّ لِلْحَيَاةِ.",
+   "exUz": "Suv hayot uchun zarur.",
+   "scene": "On a hot sunny day outdoors he drinks from a water bottle with relief, plants around him."
+  },
+  {
+   "key": "ajil",
+   "group": "result",
+   "ar": "عَاجِلٌ",
+   "translit": "ajil",
+   "uz": "Shoshilinch",
+   "nuance": "Darhol, kechiktirmay qilinishi kerak.",
+   "pattern": "عَاجِلٌ + sifatlanmishdan keyin",
+   "exAr": "وَصَلَتْهُ رِسَالَةٌ عَاجِلَةٌ.",
+   "exUz": "Unga shoshilinch xat keldi.",
+   "scene": "He hurries along a corridor holding a sealed red envelope, urgent alert expression."
+  }
+ ],
+ "rule": "مُهِمٌّ va أَسَاسِيٌّ — ahamiyat; ضَرُورِيٌّ — zarurat, عَاجِلٌ — shoshilinchlik.",
+ "mistakes": [
+  {
+   "wrong": "رِسَالَةٌ أَسَاسِيَّةٌ",
+   "right": "رِسَالَةٌ عَاجِلَةٌ",
+   "why": "Tez yetkazilishi kerak — عَاجِلٌ"
+  },
+  {
+   "wrong": "مَهَارَةٌ عَاجِلَةٌ",
+   "right": "مَهَارَةٌ أَسَاسِيَّةٌ",
+   "why": "Poydevor bo‘ladigan — أَسَاسِيٌّ"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Bemorga shoshilinch operatsiya kerak.",
+   "ar": "يَحْتَاجُ الْمَرِيضُ إِلَى عَمَلِيَّةٍ ____.",
+   "options": [
+    "أَسَاسِيَّةٍ",
+    "عَاجِلَةٍ",
+    "قَدِيمَةٍ",
+    "سَعِيدَةٍ"
+   ],
+   "answer": 1,
+   "why": "Darhol qilinishi kerak — عَاجِلٌ."
+  },
+  {
+   "q": "Uyqu salomatlik uchun zarur.",
+   "ar": "النَّوْمُ ____ لِلصِّحَّةِ.",
+   "options": [
+    "عَاجِلٌ",
+    "ضَرُورِيٌّ",
+    "سَرِيعٌ",
+    "قَدِيمٌ"
+   ],
+   "answer": 1,
+   "why": "Usiz bo‘lmaydi — ضَرُورِيٌّ."
+  },
+  {
+   "q": "Grammatika — tilning asosiy qismi.",
+   "ar": "الْقَوَاعِدُ جُزْءٌ ____ مِنَ اللُّغَةِ.",
+   "options": [
+    "عَاجِلٌ",
+    "أَسَاسِيٌّ",
+    "جَدِيدٌ",
+    "بَعِيدٌ"
+   ],
+   "answer": 1,
+   "why": "Poydevor qism — أَسَاسِيٌّ."
+  },
+  {
+   "q": "Bu siz uchun muhim xabar.",
+   "ar": "هَذَا خَبَرٌ ____ لَكَ.",
+   "options": [
+    "مُهِمٌّ",
+    "فَارِغٌ",
+    "بَعِيدٌ",
+    "صَغِيرٌ"
+   ],
+   "answer": 0,
+   "why": "Ahamiyatli — مُهِمٌّ."
+  }
+ ],
+ "narr": {
+  "intro": "Muhim, asosiy, zarur, shoshilinch. Arabchada bu sifatlarning har biri o‘z o‘rnida ishlatiladi. Keling, farqini ko‘ramiz.",
+  "words": [
+   "Muhimm — ahamiyatli, e’tibor berish kerak.",
+   "Asasiy — poydevor bo‘ladigan, asosiy.",
+   "Zaruriy — usiz bo‘lmaydi, albatta kerak.",
+   "Ajil — darhol, shoshilinch qilinishi kerak."
+  ],
+  "outro": "Qisqasi: muhimm va asasiy — ahamiyat. Zaruriy — zarurat, ajil — shoshilinchlik. Endi postdagi testni ishlab ko‘ring!"
+ },
+ "code": "SF-32"
+}

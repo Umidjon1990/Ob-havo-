@@ -1,0 +1,134 @@
+{
+ "num": 27,
+ "title": "Tanlash va qaror fe’llari",
+ "hook": "Ko‘ylak tanladi, choyni afzal ko‘rdi, suzishga qaror qildi, rais sayladi. To‘rt xil fe’l!",
+ "groups": {
+  "process": "Tanlash",
+  "result": "Qaror va saylov"
+ },
+ "cover": "He stands thoughtfully in front of two doors, one teal and one red, hand on chin, deciding which one to open.",
+ "words": [
+  {
+   "key": "ikhtara",
+   "group": "process",
+   "ar": "اِخْتَارَ",
+   "translit": "ixtara",
+   "uz": "Tanladi",
+   "nuance": "Bir nechta narsadan birini tanladi.",
+   "pattern": "اِخْتَارَ + narsa",
+   "exAr": "اِخْتَارَ الرَّجُلُ قَمِيصًا أَزْرَقَ.",
+   "exUz": "Erkak ko‘k ko‘ylakni tanladi.",
+   "scene": "In a clothing shop he holds up a blue shirt from a rack of colorful shirts, pleased with his choice."
+  },
+  {
+   "key": "faddala",
+   "group": "process",
+   "ar": "فَضَّلَ",
+   "translit": "faddala",
+   "uz": "Afzal ko‘rdi",
+   "nuance": "Birini boshqasidan ustun qo‘ydi. عَلَى bilan solishtiriladi.",
+   "pattern": "فَضَّلَ + biri + عَلَى boshqasi",
+   "exAr": "فَضَّلَ الشَّايَ عَلَى الْقَهْوَةِ.",
+   "exUz": "U choyni qahvadan afzal ko‘rdi.",
+   "scene": "At a cafe table he happily takes a glass of tea while politely pushing away a cup of coffee."
+  },
+  {
+   "key": "qarrara",
+   "group": "result",
+   "ar": "قَرَّرَ",
+   "translit": "qarrara",
+   "uz": "Qaror qildi",
+   "nuance": "O‘ylab, biror ishni qilishga qaror qildi.",
+   "pattern": "قَرَّرَ أَنْ + ish",
+   "exAr": "قَرَّرَ أَنْ يَتَعَلَّمَ السِّبَاحَةَ.",
+   "exUz": "U suzishni o‘rganishga qaror qildi.",
+   "scene": "He stands at the edge of a swimming pool holding goggles, with a determined decisive expression."
+  },
+  {
+   "key": "intakhaba",
+   "group": "result",
+   "ar": "اِنْتَخَبَ",
+   "translit": "intaxaba",
+   "uz": "Sayladi",
+   "nuance": "Ovoz berib, kimnidir lavozimga sayladi.",
+   "pattern": "اِنْتَخَبَ + kishi",
+   "exAr": "اِنْتَخَبَ الطُّلَّابُ رَئِيسًا لِلنَّادِي.",
+   "exUz": "Talabalar klubga rais sayladi.",
+   "scene": "In a school hall he drops a folded paper ballot into a transparent ballot box, students waiting in line behind him."
+  }
+ ],
+ "rule": "اِخْتَارَ va فَضَّلَ — tanlash; قَرَّرَ — qaror, اِنْتَخَبَ — saylov.",
+ "mistakes": [
+  {
+   "wrong": "فَضَّلَ الشَّايَ مِنَ الْقَهْوَةِ",
+   "right": "فَضَّلَ الشَّايَ عَلَى الْقَهْوَةِ",
+   "why": "عَلَى shart"
+  },
+  {
+   "wrong": "اِنْتَخَبَ قَمِيصًا",
+   "right": "اِخْتَارَ قَمِيصًا",
+   "why": "Saylov emas, tanlash — اِخْتَارَ"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Xodimlar yangi rahbarni ovoz berib sayladi.",
+   "ar": "____ الْمُوَظَّفُونَ مُدِيرًا جَدِيدًا بِالتَّصْوِيتِ.",
+   "options": [
+    "فَضَّلَ",
+    "اِنْتَخَبَ",
+    "قَرَّرَ",
+    "أَنْقَذَ"
+   ],
+   "answer": 1,
+   "why": "Ovoz berib saylash — اِنْتَخَبَ."
+  },
+  {
+   "q": "U poyezdni samolyotdan afzal ko‘rdi.",
+   "ar": "____ الْقِطَارَ عَلَى الطَّائِرَةِ.",
+   "options": [
+    "اِنْتَخَبَ",
+    "قَرَّرَ",
+    "فَضَّلَ",
+    "اِنْتَظَرَ"
+   ],
+   "answer": 2,
+   "why": "«عَلَى» bilan solishtirish — فَضَّلَ."
+  },
+  {
+   "q": "Ular ta’tilni dengiz bo‘yida o‘tkazishga qaror qilishdi.",
+   "ar": "____ أَنْ يَقْضُوا الْعُطْلَةَ عِنْدَ الْبَحْرِ.",
+   "options": [
+    "اِنْتَخَبُوا",
+    "قَرَّرُوا",
+    "بَدَّلُوا",
+    "أَنْقَذُوا"
+   ],
+   "answer": 1,
+   "why": "«أَنْ» bilan qaror — قَرَّرَ."
+  },
+  {
+   "q": "Do‘konda u uchta kitobdan bittasini tanladi.",
+   "ar": "____ كِتَابًا وَاحِدًا مِنْ ثَلَاثَةِ كُتُبٍ.",
+   "options": [
+    "اِخْتَارَ",
+    "اِنْتَخَبَ",
+    "قَرَّرَ",
+    "أَنْهَى"
+   ],
+   "answer": 0,
+   "why": "Bir nechtasidan birini tanlash — اِخْتَارَ."
+  }
+ ],
+ "narr": {
+  "intro": "Tanladi, afzal ko‘rdi, qaror qildi, sayladi. Arabchada bular to‘rt xil fe’l. Keling, farqini ko‘ramiz.",
+  "words": [
+   "Ixtara — bir nechta narsadan birini tanladi.",
+   "Faddala — birini boshqasidan afzal ko‘rdi. «Ala» bilan keladi.",
+   "Qarrara — o‘ylab, biror ishga qaror qildi.",
+   "Intaxaba — ovoz berib sayladi."
+  ],
+  "outro": "Qisqasi: ixtara va faddala — tanlash. Qarrara — qaror, intaxaba — saylov. Endi postdagi testni ishlab ko‘ring!"
+ },
+ "code": "SF-27"
+}

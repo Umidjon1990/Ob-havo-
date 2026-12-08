@@ -1,0 +1,139 @@
+{
+ "num": 25,
+ "title": "O‘zgartirish fe’llari",
+ "hook": "Fikrini o‘zgartirdi, rejani tuzatdi, lampochkani almashtirdi, xonani ishxonaga aylantirdi. To‘rt xil fe’l!",
+ "groups": {
+  "process": "Boshqacha qilish",
+  "result": "Almashtirish va aylantirish"
+ },
+ "cover": "He stands in a room mid-renovation holding a paint roller and a new light bulb, thoughtful happy expression, half the wall freshly painted.",
+ "words": [
+  {
+   "key": "ghayyara",
+   "group": "process",
+   "ar": "غَيَّرَ",
+   "translit": "g‘ayyara",
+   "uz": "O‘zgartirdi",
+   "nuance": "Eng umumiy: narsani boshqacha holatga keltirdi.",
+   "pattern": "غَيَّرَ + narsa",
+   "exAr": "غَيَّرَ الرَّجُلُ رَأْيَهُ.",
+   "exUz": "Erkak fikrini o‘zgartirdi.",
+   "scene": "He stands thinking with a finger on his chin, then smiles as if changing his mind; two simple empty thought bubbles above him, one fading, one bright."
+  },
+  {
+   "key": "addala",
+   "group": "process",
+   "ar": "عَدَّلَ",
+   "translit": "addala",
+   "uz": "Tuzatdi, moslashtirdi",
+   "nuance": "Ozgina o‘zgartirib, yaxshiladi yoki moslashtirdi: matn, reja, kiyim.",
+   "pattern": "عَدَّلَ + reja / matn",
+   "exAr": "عَدَّلَ الْخُطَّةَ قَلِيلًا.",
+   "exUz": "U rejani biroz tuzatdi.",
+   "scene": "At a desk he carefully corrects a printed plan with a pencil, making small marks, attentive expression."
+  },
+  {
+   "key": "baddala",
+   "group": "result",
+   "ar": "بَدَّلَ",
+   "translit": "baddala",
+   "uz": "Almashtirdi",
+   "nuance": "Birini olib, o‘rniga boshqasini qo‘ydi.",
+   "pattern": "بَدَّلَ + eski narsa",
+   "exAr": "بَدَّلَ الْمِصْبَاحَ الْمُعَطَّلَ.",
+   "exUz": "U buzilgan lampochkani almashtirdi.",
+   "scene": "Standing on a small stepladder he replaces a burnt-out light bulb with a new glowing one."
+  },
+  {
+   "key": "hawwala",
+   "group": "result",
+   "ar": "حَوَّلَ",
+   "translit": "havvala",
+   "uz": "Aylantirdi, o‘tkazdi",
+   "nuance": "Bir holatdan boshqasiga aylantirdi yoki pulni o‘tkazdi. إِلَى bilan keladi.",
+   "pattern": "حَوَّلَ + narsa + إِلَى",
+   "exAr": "حَوَّلَ الْغُرْفَةَ إِلَى مَكْتَبٍ.",
+   "exUz": "U xonani ishxonaga aylantirdi.",
+   "scene": "He proudly shows a small spare room that he has converted into a neat home office with a desk, lamp and bookshelf."
+  }
+ ],
+ "rule": "غَيَّرَ va عَدَّلَ — boshqacha qilish; بَدَّلَ va حَوَّلَ — almashtirish va aylantirish.",
+ "mistakes": [
+  {
+   "wrong": "حَوَّلَ الْمَاءَ ثَلْجًا",
+   "right": "حَوَّلَ الْمَاءَ إِلَى ثَلْجٍ",
+   "why": "إِلَى shart"
+  },
+  {
+   "wrong": "عَدَّلَ الْمِصْبَاحَ الْمُعَطَّلَ",
+   "right": "بَدَّلَ الْمِصْبَاحَ الْمُعَطَّلَ",
+   "why": "Buzilganini yangisiga almashtirdi"
+  },
+  {
+   "wrong": "بَدَّلَ الْغُرْفَةَ إِلَى مَكْتَبٍ",
+   "right": "حَوَّلَ الْغُرْفَةَ إِلَى مَكْتَبٍ",
+   "why": "Aylantirish — حَوَّلَ"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Bank pulni boshqa hisobga o‘tkazdi.",
+   "ar": "____ الْبَنْكُ الْمَالَ إِلَى حِسَابٍ آخَرَ.",
+   "options": [
+    "عَدَّلَ",
+    "حَوَّلَ",
+    "بَدَّلَ",
+    "شَجَّعَ"
+   ],
+   "answer": 1,
+   "why": "Pul o‘tkazish va «إِلَى» — حَوَّلَ."
+  },
+  {
+   "q": "Muallif kitobning ikkinchi nashrini biroz tuzatdi.",
+   "ar": "____ الْمُؤَلِّفُ الطَّبْعَةَ الثَّانِيَةَ قَلِيلًا.",
+   "options": [
+    "حَوَّلَ",
+    "عَدَّلَ",
+    "أَنْقَذَ",
+    "اِنْتَهَى"
+   ],
+   "answer": 1,
+   "why": "Ozgina tuzatish — عَدَّلَ."
+  },
+  {
+   "q": "U eskirgan shinani yangisiga almashtirdi.",
+   "ar": "____ الْإِطَارَ الْقَدِيمَ بِإِطَارٍ جَدِيدٍ.",
+   "options": [
+    "بَدَّلَ",
+    "عَدَّلَ",
+    "حَوَّلَ",
+    "أَكْمَلَ"
+   ],
+   "answer": 0,
+   "why": "Biri o‘rniga boshqasi va «بِـ» — بَدَّلَ."
+  },
+  {
+   "q": "Yomg‘ir tufayli biz rejamizni o‘zgartirdik.",
+   "ar": "____ خُطَّتَنَا بِسَبَبِ الْمَطَرِ.",
+   "options": [
+    "غَيَّرْنَا",
+    "حَوَّلْنَا",
+    "أَنْقَذْنَا",
+    "اِنْتَظَرْنَا"
+   ],
+   "answer": 0,
+   "why": "Umumiy «o‘zgartirdik» — غَيَّرَ."
+  }
+ ],
+ "narr": {
+  "intro": "O‘zgartirdi, tuzatdi, almashtirdi, aylantirdi. Arabchada bular to‘rt xil fe’l. Keling, farqini ko‘ramiz.",
+  "words": [
+   "G‘ayyara — eng umumiy «o‘zgartirdi».",
+   "Addala — ozgina o‘zgartirib, tuzatdi yoki moslashtirdi.",
+   "Baddala — birini olib, o‘rniga boshqasini qo‘ydi.",
+   "Havvala — boshqa holatga aylantirdi yoki o‘tkazdi. «Ila» bilan keladi."
+  ],
+  "outro": "Qisqasi: g‘ayyara va addala — boshqacha qilish. Baddala va havvala — almashtirish va aylantirish. Endi postdagi testni ishlab ko‘ring!"
+ },
+ "code": "SF-25"
+}
