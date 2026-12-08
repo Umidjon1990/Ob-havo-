@@ -219,18 +219,20 @@ export async function publish(
         },
         true,
       );
-    else
-      r = await telegram(
-        assets[0].mime_type.startsWith("video/") ? "sendVideo" : "sendPhoto",
-        {
-          ...common,
-          caption,
-          [assets[0].mime_type.startsWith("video/") ? "video" : "photo"]:
-            publicAsset(assets[0].id),
-          supports_streaming: true,
-        },
-        true,
-      );
+    else {
+      // Bitta faylni Telegram'ga to'g'ridan-to'g'ri yuklaymiz: URL orqali katta videoni Telegram
+      // ba'zan vaqtida yuklab ololmaydi va javob kelmay qoladi.
+      const video = assets[0].mime_type.startsWith("video/");
+      const form = new FormData();
+      form.append("chat_id", account.external_id);
+      if (caption) form.append("caption", caption);
+      if (video) form.append("supports_streaming", "true");
+      const bytes = assets[0].data;
+      if (!bytes?.length) throw new PublishError("Media fayl o‘qilmadi.");
+      form.append(video ? "video" : "photo", new Blob([bytes], { type: assets[0].mime_type }), video ? "video.mp4" : assets[0].mime_type === "image/png" ? "image.png" : "image.jpg");
+      if (!process.env.TELEGRAM_BOT_TOKEN) throw new PublishError("Telegram bot kaliti sozlanmagan.");
+      r = await api(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${video ? "sendVideo" : "sendPhoto"}`, { method: "POST", body: form }, true);
+    }
     const result = Array.isArray(r.result) ? r.result[0] : r.result;
     const external_id = String(result.message_id),
       handle = result.chat?.username;
