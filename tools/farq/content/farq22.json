@@ -1,0 +1,139 @@
+{
+ "num": 22,
+ "title": "Boshlash fe’llari",
+ "hook": "Ishni boshladi, yozishga kirishdi, ko‘rgazmani ochdi, poyezd yo‘lga chiqdi. Arabchada bu to‘rt xil fe’l!",
+ "groups": {
+  "process": "Ishni boshlash",
+  "result": "Ochilish va yo‘lga chiqish"
+ },
+ "cover": "He stands at the door of a bright office in the morning, rolling up his sleeves with an eager smile, ready to begin the day; a desk with a laptop and a cup of tea behind him.",
+ "words": [
+  {
+   "key": "bada",
+   "group": "process",
+   "ar": "بَدَأَ",
+   "translit": "bada'a",
+   "uz": "Boshladi",
+   "nuance": "Eng umumiy «boshladi». Ish, dars, vaqt — hammasiga ishlatiladi.",
+   "pattern": "بَدَأَ + ish",
+   "exAr": "بَدَأَ الرَّجُلُ عَمَلَهُ فِي الصَّبَاحِ.",
+   "exUz": "Erkak ishini ertalab boshladi.",
+   "scene": "He sits down at his desk in the early morning light and opens his laptop to start work, energetic expression."
+  },
+  {
+   "key": "shara",
+   "group": "process",
+   "ar": "شَرَعَ فِي",
+   "translit": "shara'a fi",
+   "uz": "Kirishdi",
+   "nuance": "Biror ishga darhol kirishdi. Rasmiyroq, doim فِي bilan keladi.",
+   "pattern": "شَرَعَ فِي + ish",
+   "exAr": "شَرَعَ فِي كِتَابَةِ التَّقْرِيرِ.",
+   "exUz": "U hisobot yozishga kirishdi.",
+   "scene": "He picks up a pen and immediately starts writing on a blank sheet of paper at a desk, focused and determined."
+  },
+  {
+   "key": "iftataha",
+   "group": "result",
+   "ar": "اِفْتَتَحَ",
+   "translit": "iftataha",
+   "uz": "Ochdi (rasman)",
+   "nuance": "Tadbir, majlis, do‘kon yoki maktabni rasman ochdi.",
+   "pattern": "اِفْتَتَحَ + tadbir",
+   "exAr": "اِفْتَتَحَ الْمُدِيرُ الْمَعْرِضَ.",
+   "exUz": "Direktor ko‘rgazmani ochdi.",
+   "scene": "He cuts a red ribbon with big scissors at the entrance of a bright exhibition hall, small applauding crowd in soft focus behind."
+  },
+  {
+   "key": "intalaqa",
+   "group": "result",
+   "ar": "اِنْطَلَقَ",
+   "translit": "intalaqa",
+   "uz": "Yo‘lga chiqdi",
+   "nuance": "Harakat yoki safar boshlandi: yo‘lga tushdi, start oldi.",
+   "pattern": "اِنْطَلَقَ + qayerga",
+   "exAr": "اِنْطَلَقَ الْقِطَارُ فِي الْمَوْعِدِ.",
+   "exUz": "Poyezd o‘z vaqtida yo‘lga chiqdi.",
+   "scene": "On a station platform he waves happily as a modern train departs, motion in the scene."
+  }
+ ],
+ "rule": "بَدَأَ va شَرَعَ — ishni boshlash; اِفْتَتَحَ va اِنْطَلَقَ — rasmiy ochilish va yo‘lga chiqish.",
+ "mistakes": [
+  {
+   "wrong": "شَرَعَ الْكِتَابَةَ",
+   "right": "شَرَعَ فِي الْكِتَابَةِ",
+   "why": "شَرَعَ doim فِي bilan keladi"
+  },
+  {
+   "wrong": "بَدَأَ الْمُدِيرُ الْمَعْرِضَ",
+   "right": "اِفْتَتَحَ الْمُدِيرُ الْمَعْرِضَ",
+   "why": "Ko‘rgazmani rasman ochdi"
+  },
+  {
+   "wrong": "اِفْتَتَحَ الْقِطَارُ",
+   "right": "اِنْطَلَقَ الْقِطَارُ",
+   "why": "Poyezd yo‘lga chiqdi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Vazir yangi maktabni rasman ochdi.",
+   "ar": "____ الْوَزِيرُ الْمَدْرَسَةَ الْجَدِيدَةَ.",
+   "options": [
+    "بَدَأَ",
+    "اِفْتَتَحَ",
+    "اِنْطَلَقَ",
+    "شَرَعَ"
+   ],
+   "answer": 1,
+   "why": "Maktab rasman ochilyapti — bu اِفْتَتَحَ."
+  },
+  {
+   "q": "Talabalar imtihonga tayyorlanishga kirishdi.",
+   "ar": "____ الطُّلَّابُ فِي الِاسْتِعْدَادِ لِلِامْتِحَانِ.",
+   "options": [
+    "اِفْتَتَحَ",
+    "اِنْطَلَقَ",
+    "شَرَعَ",
+    "نَسِيَ"
+   ],
+   "answer": 2,
+   "why": "«فِي» bilan ishga kirishish — شَرَعَ فِي."
+  },
+  {
+   "q": "Avtobus soat sakkizda yo‘lga chiqdi.",
+   "ar": "____ الْحَافِلَةُ فِي السَّاعَةِ الثَّامِنَةِ.",
+   "options": [
+    "اِفْتَتَحَتْ",
+    "شَرَعَتْ",
+    "اِنْطَلَقَتْ",
+    "كَتَبَتْ"
+   ],
+   "answer": 2,
+   "why": "Transport harakatni boshladi — اِنْطَلَقَ."
+  },
+  {
+   "q": "Dars soat to‘qqizda boshlandi.",
+   "ar": "____ الدَّرْسُ فِي السَّاعَةِ التَّاسِعَةِ.",
+   "options": [
+    "بَدَأَ",
+    "شَرَعَ",
+    "اِفْتَتَحَ",
+    "عَثَرَ"
+   ],
+   "answer": 0,
+   "why": "Dars o‘zi boshlandi — umumiy بَدَأَ."
+  }
+ ],
+ "narr": {
+  "intro": "Boshladi, kirishdi, ochdi, yo‘lga chiqdi. Arab tilida «boshlash»ning to‘rt xil yo‘li bor. Keling, farqini ko‘ramiz.",
+  "words": [
+   "Bada'a — eng umumiy «boshladi».",
+   "Shara'a fi — biror ishga darhol kirishdi. Doim «fi» bilan keladi.",
+   "Iftataha — tadbir yoki ko‘rgazmani rasman ochdi.",
+   "Intalaqa — yo‘lga chiqdi, harakat boshlandi."
+  ],
+  "outro": "Qisqasi: bada'a va shara'a — ishni boshlash. Iftataha va intalaqa — rasmiy ochilish va yo‘lga chiqish. Endi postdagi testni ishlab ko‘ring!"
+ },
+ "code": "SF-22"
+}

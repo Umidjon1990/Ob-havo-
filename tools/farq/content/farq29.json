@@ -1,0 +1,134 @@
+{
+ "num": 29,
+ "title": "Xafalik fe’llari",
+ "hook": "Xafa bo‘ldi, jahli chiqdi, bezovta bo‘ldi, pushaymon bo‘ldi. Arabchada bu his-tuyg‘ularning har biri boshqa fe’l!",
+ "groups": {
+  "process": "Kuchli his",
+  "result": "Bezovtalik va pushaymonlik"
+ },
+ "cover": "He sits on a bench under a light rain cloud, thoughtful and slightly sad expression, autumn leaves around, gentle mood.",
+ "words": [
+  {
+   "key": "hazina",
+   "group": "process",
+   "ar": "حَزِنَ",
+   "translit": "hazina",
+   "uz": "Qayg‘urdi",
+   "nuance": "Ko‘ngli cho‘kdi, qayg‘urdi. Sababi لِـ yoki عَلَى bilan keladi.",
+   "pattern": "حَزِنَ لِـ / عَلَى + sabab",
+   "exAr": "حَزِنَ الرَّجُلُ لِسَفَرِ صَدِيقِهِ.",
+   "exUz": "Erkak do‘stining safarga ketganiga xafa bo‘ldi.",
+   "scene": "At an airport window he waves goodbye with a sad face as a plane takes off outside."
+  },
+  {
+   "key": "ghadiba",
+   "group": "process",
+   "ar": "غَضِبَ مِنْ",
+   "translit": "g‘aziba min",
+   "uz": "Jahli chiqdi",
+   "nuance": "G‘azablandi. Kimdan bo‘lsa مِنْ bilan keladi.",
+   "pattern": "غَضِبَ مِنْ + kishi",
+   "exAr": "غَضِبَ الزَّبُونُ مِنَ الْبَائِعِ.",
+   "exUz": "Xaridorning sotuvchidan jahli chiqdi.",
+   "scene": "At a shop counter he frowns angrily with crossed arms, his cheeks slightly red, an apologetic shop clerk in soft focus."
+  },
+  {
+   "key": "inzaaja",
+   "group": "result",
+   "ar": "اِنْزَعَجَ مِنْ",
+   "translit": "inza'aja min",
+   "uz": "Bezovta bo‘ldi",
+   "nuance": "Biror narsa xalaqit berdi, noqulay his qildi. مِنْ bilan keladi.",
+   "pattern": "اِنْزَعَجَ مِنْ + sabab",
+   "exAr": "اِنْزَعَجَ مِنْ رَنِينِ الْهَاتِفِ.",
+   "exUz": "U telefon jiringlashidan bezovta bo‘ldi.",
+   "scene": "Trying to read in a quiet room, he looks annoyed at a loudly ringing phone on the table, covering one ear."
+  },
+  {
+   "key": "nadima",
+   "group": "result",
+   "ar": "نَدِمَ عَلَى",
+   "translit": "nadima ala",
+   "uz": "Pushaymon bo‘ldi",
+   "nuance": "Qilgan ishidan afsuslandi. عَلَى bilan keladi.",
+   "pattern": "نَدِمَ عَلَى + qilingan ish",
+   "exAr": "نَدِمَ عَلَى كَلَامِهِ.",
+   "exUz": "U aytgan gapidan pushaymon bo‘ldi.",
+   "scene": "He puts a hand on his forehead with a regretful, apologetic expression, looking down."
+  }
+ ],
+ "rule": "حَزِنَ va غَضِبَ — kuchli his; اِنْزَعَجَ — bezovtalik, نَدِمَ — pushaymonlik.",
+ "mistakes": [
+  {
+   "wrong": "نَدِمَ كَلَامَهُ",
+   "right": "نَدِمَ عَلَى كَلَامِهِ",
+   "why": "عَلَى shart"
+  },
+  {
+   "wrong": "اِنْزَعَجَ الضَّجِيجَ",
+   "right": "اِنْزَعَجَ مِنَ الضَّجِيجِ",
+   "why": "مِنْ shart"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "U imtihonga tayyorlanmaganidan pushaymon bo‘ldi.",
+   "ar": "____ عَلَى عَدَمِ الِاسْتِعْدَادِ لِلِامْتِحَانِ.",
+   "options": [
+    "اِخْتَارَ",
+    "نَدِمَ",
+    "اِنْزَعَجَ",
+    "فَرِحَ"
+   ],
+   "answer": 1,
+   "why": "Qilingan (qilinmagan) ishdan afsus va «عَلَى» — نَدِمَ عَلَى."
+  },
+  {
+   "q": "Qo‘shnilarning shovqinidan bezovta bo‘ldik.",
+   "ar": "____ مِنْ ضَجِيجِ الْجِيرَانِ.",
+   "options": [
+    "نَدِمْنَا",
+    "اِنْزَعَجْنَا",
+    "اِخْتَرْنَا",
+    "اِسْتَمْتَعْنَا"
+   ],
+   "answer": 1,
+   "why": "Xalaqit beruvchi narsa va «مِنْ» — اِنْزَعَجَ مِنْ."
+  },
+  {
+   "q": "Bobosi vafot etganida u qattiq qayg‘urdi.",
+   "ar": "____ كَثِيرًا عِنْدَمَا تُوُفِّيَ جَدُّهُ.",
+   "options": [
+    "اِنْزَعَجَ",
+    "حَزِنَ",
+    "نَدِمَ",
+    "اِبْتَسَمَ"
+   ],
+   "answer": 1,
+   "why": "Chuqur qayg‘u — حَزِنَ."
+  },
+  {
+   "q": "Mijozning kechikkan buyurtma uchun sotuvchidan jahli chiqdi.",
+   "ar": "____ الزَّبُونُ مِنَ الْبَائِعِ بِسَبَبِ تَأَخُّرِ الطَّلَبِ.",
+   "options": [
+    "غَضِبَ",
+    "نَدِمَ",
+    "فَرِحَ",
+    "اِخْتَارَ"
+   ],
+   "answer": 0,
+   "why": "G‘azab va «مِنْ» kishi — غَضِبَ مِنْ."
+  }
+ ],
+ "narr": {
+  "intro": "Xafa bo‘ldi, jahli chiqdi, bezovta bo‘ldi, pushaymon bo‘ldi. Arabchada har biri boshqa fe’l. Keling, farqini ko‘ramiz.",
+  "words": [
+   "Hazina — ko‘ngli cho‘kdi, qayg‘urdi.",
+   "G‘aziba min — g‘azablandi, jahli chiqdi.",
+   "Inza'aja min — biror narsa bezovta qildi.",
+   "Nadima ala — qilgan ishidan pushaymon bo‘ldi."
+  ],
+  "outro": "Qisqasi: hazina va g‘aziba — kuchli his. Inza'aja — bezovtalik, nadima — pushaymonlik. Endi postdagi testni ishlab ko‘ring!"
+ },
+ "code": "SF-29"
+}

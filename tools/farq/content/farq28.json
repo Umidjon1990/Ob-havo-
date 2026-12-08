@@ -1,0 +1,134 @@
+{
+ "num": 28,
+ "title": "Quvonch fe’llari",
+ "hook": "Sovg‘adan xursand bo‘ldi, natijadan mamnun bo‘ldi, sayohatdan zavq oldi, do‘stini ko‘rib jilmaydi. Farqi nimada?",
+ "groups": {
+  "process": "Ichki quvonch",
+  "result": "Zavq va tabassum"
+ },
+ "cover": "He laughs joyfully with arms slightly open, surrounded by soft confetti and a few balloons, bright cheerful room.",
+ "words": [
+  {
+   "key": "fariha",
+   "group": "process",
+   "ar": "فَرِحَ بِـ",
+   "translit": "fariha bi",
+   "uz": "Xursand bo‘ldi",
+   "nuance": "Biror xabar yoki narsadan quvondi. بِـ bilan keladi.",
+   "pattern": "فَرِحَ بِـ + narsa",
+   "exAr": "فَرِحَ الرَّجُلُ بِالْهَدِيَّةِ.",
+   "exUz": "Erkak sovg‘adan xursand bo‘ldi.",
+   "scene": "He opens a wrapped gift box with a ribbon and lights up with joy."
+  },
+  {
+   "key": "surra",
+   "group": "process",
+   "ar": "سُرَّ بِـ",
+   "translit": "surra bi",
+   "uz": "Mamnun bo‘ldi",
+   "nuance": "Rasmiyroq: biror narsadan mamnun bo‘ldi, ko‘ngli to‘ldi.",
+   "pattern": "سُرَّ بِـ + natija",
+   "exAr": "سُرَّ الْمُدِيرُ بِنَتَائِجِ الْعَمَلِ.",
+   "exUz": "Direktor ish natijalaridan mamnun bo‘ldi.",
+   "scene": "In an office he looks at a rising bar chart on a board with a calm, satisfied smile, hands behind his back."
+  },
+  {
+   "key": "istamtaa",
+   "group": "result",
+   "ar": "اِسْتَمْتَعَ بِـ",
+   "translit": "istamta'a bi",
+   "uz": "Zavq oldi",
+   "nuance": "Vaqt, ovqat yoki sayohatdan rohatlandi. بِـ bilan keladi.",
+   "pattern": "اِسْتَمْتَعَ بِـ + vaqt / sayohat",
+   "exAr": "اِسْتَمْتَعَ بِالرِّحْلَةِ إِلَى الْجِبَالِ.",
+   "exUz": "U tog‘larga sayohatdan zavq oldi.",
+   "scene": "On a mountain viewpoint he breathes fresh air with eyes half closed, relaxed and delighted, green valleys below."
+  },
+  {
+   "key": "ibtasama",
+   "group": "result",
+   "ar": "اِبْتَسَمَ",
+   "translit": "ibtasama",
+   "uz": "Jilmaydi",
+   "nuance": "Yuzida tabassum paydo bo‘ldi; ichki holat emas, ko‘rinish.",
+   "pattern": "اِبْتَسَمَ + qachon",
+   "exAr": "اِبْتَسَمَ عِنْدَمَا رَأَى صَدِيقَهُ.",
+   "exUz": "U do‘stini ko‘rib jilmaydi.",
+   "scene": "He smiles warmly and raises a hand to greet a friend approaching on a sunny street."
+  }
+ ],
+ "rule": "فَرِحَ va سُرَّ — ichki quvonch; اِسْتَمْتَعَ — zavq, اِبْتَسَمَ — tabassum.",
+ "mistakes": [
+  {
+   "wrong": "فَرِحَ الْهَدِيَّةَ",
+   "right": "فَرِحَ بِالْهَدِيَّةِ",
+   "why": "بِـ shart"
+  },
+  {
+   "wrong": "اِسْتَمْتَعَ الرِّحْلَةَ",
+   "right": "اِسْتَمْتَعَ بِالرِّحْلَةِ",
+   "why": "بِـ shart"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Biz sohildagi dam olishdan rohatlandik.",
+   "ar": "____ بِالْعُطْلَةِ عَلَى الشَّاطِئِ.",
+   "options": [
+    "اِبْتَسَمْنَا",
+    "اِسْتَمْتَعْنَا",
+    "قَرَّرْنَا",
+    "اِنْتَظَرْنَا"
+   ],
+   "answer": 1,
+   "why": "Dam olishdan zavq olish va «بِـ» — اِسْتَمْتَعَ بِـ."
+  },
+  {
+   "q": "Bola rasmga qarab jilmaydi.",
+   "ar": "____ الطِّفْلُ عِنْدَمَا رَأَى الصُّورَةَ.",
+   "options": [
+    "اِسْتَمْتَعَ",
+    "اِبْتَسَمَ",
+    "اِخْتَارَ",
+    "أَنْهَى"
+   ],
+   "answer": 1,
+   "why": "Yuzdagi tabassum — اِبْتَسَمَ."
+  },
+  {
+   "q": "Rais hisobotdan mamnun bo‘ldi.",
+   "ar": "____ الرَّئِيسُ بِالتَّقْرِيرِ.",
+   "options": [
+    "سُرَّ",
+    "اِبْتَسَمَ",
+    "اِسْتَمْتَعَ",
+    "فَضَّلَ"
+   ],
+   "answer": 0,
+   "why": "Rasmiy mamnunlik — سُرَّ بِـ."
+  },
+  {
+   "q": "Ona o‘g‘lining muvaffaqiyatidan xursand bo‘ldi.",
+   "ar": "____ الْأُمُّ بِنَجَاحِ ابْنِهَا.",
+   "options": [
+    "فَرِحَتْ",
+    "اِبْتَسَمَتْ",
+    "اِسْتَمْتَعَتْ",
+    "اِنْتَخَبَتْ"
+   ],
+   "answer": 0,
+   "why": "Xabardan quvonish — فَرِحَ بِـ."
+  }
+ ],
+ "narr": {
+  "intro": "Xursand bo‘ldi, mamnun bo‘ldi, zavq oldi, jilmaydi. Arabchada har biri boshqa fe’l. Keling, farqini ko‘ramiz.",
+  "words": [
+   "Fariha bi — biror narsadan xursand bo‘ldi.",
+   "Surra bi — rasmiyroq: mamnun bo‘ldi.",
+   "Istamta'a bi — vaqt yoki sayohatdan zavq oldi.",
+   "Ibtasama — jilmaydi, yuzida tabassum paydo bo‘ldi."
+  ],
+  "outro": "Qisqasi: fariha va surra — ichki quvonch. Istamta'a — zavq, ibtasama — tabassum. Endi postdagi testni ishlab ko‘ring!"
+ },
+ "code": "SF-28"
+}

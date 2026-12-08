@@ -1,0 +1,124 @@
+{
+ "num": 21,
+ "code": "FARQ-25",
+ "title": "Izlash va topish fe’llari",
+ "hook": "Kalitni qidirdingiz, sumkani titkiladingiz, nihoyat topdingiz. Arabchada bu to‘rt xil fe’l!",
+ "groups": {
+  "process": "Jarayon — qidirish",
+  "result": "Natija — topish"
+ },
+ "words": [
+  {
+   "key": "bahatha",
+   "group": "process",
+   "ar": "بَحَثَ عَنْ",
+   "translit": "bahasa an",
+   "uz": "Qidirdi",
+   "nuance": "Yo‘qolgan yoki kerakli narsani topish uchun izladi. Qidirilgan narsa عَنْ bilan keladi.",
+   "pattern": "بَحَثَ عَنْ + qidirilgan narsa",
+   "exAr": "بَحَثَ الطَّالِبُ عَنْ كِتَابِهِ فِي الْمَكْتَبَةِ.",
+   "exUz": "Talaba kutubxonada kitobini qidirdi."
+  },
+  {
+   "key": "fattasha",
+   "group": "process",
+   "ar": "فَتَّشَ",
+   "translit": "fattasha",
+   "uz": "Titkiladi, tekshirdi",
+   "nuance": "Joy yoki narsaning ichini birma-bir, sinchiklab ko‘rib chiqdi. Tekshirilgan joy to‘g‘ridan-to‘g‘ri to‘ldiruvchi bo‘ladi.",
+   "pattern": "فَتَّشَ + tekshirilgan joy",
+   "exAr": "فَتَّشَ الْمُوَظَّفُ الْحَقِيبَةَ فِي الْمَطَارِ.",
+   "exUz": "Xodim aeroportda sumkani tekshirdi."
+  },
+  {
+   "key": "wajada",
+   "group": "result",
+   "ar": "وَجَدَ",
+   "translit": "vajada",
+   "uz": "Topdi",
+   "nuance": "Eng umumiy «topdi». Qidirib ham, qidirmay ham topilgan narsaga ishlatiladi.",
+   "pattern": "وَجَدَ + topilgan narsa",
+   "exAr": "وَجَدْتُ مِفْتَاحِي تَحْتَ الْكُرْسِيِّ.",
+   "exUz": "Kalitimni stul tagidan topdim."
+  },
+  {
+   "key": "athara",
+   "group": "result",
+   "ar": "عَثَرَ عَلَى",
+   "translit": "asara ala",
+   "uz": "Duch kelib topdi",
+   "nuance": "Kutilmaganda yoki uzoq izlanishdan keyin topib oldi. Har doim عَلَى bilan keladi.",
+   "pattern": "عَثَرَ عَلَى + topilgan narsa",
+   "exAr": "عَثَرَ الرَّجُلُ عَلَى قِطَّةٍ صَغِيرَةٍ فِي الْحَدِيقَةِ.",
+   "exUz": "Erkak bog‘da kichkina mushukchaga duch keldi."
+  }
+ ],
+ "rule": "بَحَثَ va فَتَّشَ — jarayon (qidirish). وَجَدَ va عَثَرَ — natija (topish).",
+ "mistakes": [
+  {
+   "wrong": "بَحَثْتُ الْحَقِيبَةَ",
+   "right": "فَتَّشْتُ الْحَقِيبَةَ",
+   "why": "Sumka ichini titkiladim (yoki: بَحَثْتُ فِي الْحَقِيبَةِ)"
+  },
+  {
+   "wrong": "بَحَثْتُ الْمِفْتَاحَ",
+   "right": "بَحَثْتُ عَنِ الْمِفْتَاحِ",
+   "why": "Kalitni qidirdim — عَنْ shart"
+  },
+  {
+   "wrong": "عَثَرْتُ الْكِتَابَ",
+   "right": "عَثَرْتُ عَلَى الْكِتَابِ",
+   "why": "Kitobni topib oldim — عَلَى shart"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Politsiyachi mashinani sinchiklab tekshirdi.",
+   "ar": "____ الشُّرْطِيُّ السَّيَّارَةَ بِدِقَّةٍ.",
+   "options": [
+    "بَحَثَ",
+    "فَتَّشَ",
+    "وَجَدَ",
+    "عَثَرَ"
+   ],
+   "answer": 1,
+   "why": "Mashinaning ichi birma-bir tekshirildi va «السَّيَّارَةَ» to‘g‘ridan-to‘g‘ri to‘ldiruvchi — bu فَتَّشَ."
+  },
+  {
+   "q": "Onam ko‘zoynagini bir soat qidirdi.",
+   "ar": "____ أُمِّي عَنْ نَظَّارَتِهَا سَاعَةً كَامِلَةً.",
+   "options": [
+    "نَسِيَتْ",
+    "وَجَدَتْ",
+    "بَحَثَتْ",
+    "عَثَرَتْ"
+   ],
+   "answer": 2,
+   "why": "«عَنْ» qidirilayotgan narsani ko‘rsatadi — bu بَحَثَ عَنْ."
+  },
+  {
+   "q": "Baliqchi qum ostidan eski uzukni topib oldi.",
+   "ar": "____ الصَّيَّادُ عَلَى خَاتَمٍ قَدِيمٍ تَحْتَ الرَّمْلِ.",
+   "options": [
+    "وَجَدَ",
+    "بَحَثَ",
+    "فَتَّشَ",
+    "عَثَرَ"
+   ],
+   "answer": 3,
+   "why": "Kutilmagan topilma va «عَلَى» predlogi — bu عَثَرَ عَلَى."
+  },
+  {
+   "q": "Yangi ish topdingmi?",
+   "ar": "هَلْ ____ عَمَلًا جَدِيدًا؟",
+   "options": [
+    "وَجَدْتَ",
+    "بَحَثْتَ",
+    "فَتَّشْتَ",
+    "عَثَرْتَ"
+   ],
+   "answer": 0,
+   "why": "Natija so‘ralyapti va predlogsiz to‘ldiruvchi bor — umumiy «topdi» وَجَدَ."
+  }
+ ]
+}

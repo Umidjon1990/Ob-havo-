@@ -1,0 +1,139 @@
+{
+ "num": 23,
+ "title": "Tugatish fe’llari",
+ "hook": "Majlis tugadi, ishini tugatdi, kitobni oxirigacha o‘qidi, birdan to‘xtadi. Har biri boshqa fe’l!",
+ "groups": {
+  "process": "Tugash va tugatish",
+  "result": "Oxiriga yetkazish yoki to‘xtash"
+ },
+ "cover": "He leans back from his desk with a satisfied smile, closing a thick folder, a finished checklist and a cup of tea beside him, evening light.",
+ "words": [
+  {
+   "key": "intaha",
+   "group": "process",
+   "ar": "اِنْتَهَى",
+   "translit": "intaha",
+   "uz": "Tugadi",
+   "nuance": "Ish o‘z-o‘zidan tugadi. To‘ldiruvchi olmaydi.",
+   "pattern": "اِنْتَهَى + nima tugadi",
+   "exAr": "اِنْتَهَى الِاجْتِمَاعُ فِي الظُّهْرِ.",
+   "exUz": "Majlis tushda tugadi.",
+   "scene": "A meeting has just ended: he closes his notebook and stands up from a conference table as chairs are pushed back."
+  },
+  {
+   "key": "anha",
+   "group": "process",
+   "ar": "أَنْهَى",
+   "translit": "anha",
+   "uz": "Tugatdi",
+   "nuance": "Kimdir ishni tugatdi. To‘g‘ridan-to‘g‘ri to‘ldiruvchi oladi.",
+   "pattern": "أَنْهَى + ish",
+   "exAr": "أَنْهَى الرَّجُلُ عَمَلَهُ قَبْلَ الْمَسَاءِ.",
+   "exUz": "Erkak ishini kechgacha tugatdi.",
+   "scene": "He closes his laptop with a relieved, proud smile at the end of the work day, golden sunset light from the window."
+  },
+  {
+   "key": "akmala",
+   "group": "result",
+   "ar": "أَكْمَلَ",
+   "translit": "akmala",
+   "uz": "Oxiriga yetkazdi",
+   "nuance": "Boshlangan ishni davom ettirib, oxirigacha yetkazdi.",
+   "pattern": "أَكْمَلَ + boshlangan ish",
+   "exAr": "أَكْمَلَ قِرَاءَةَ الْكِتَابِ بَعْدَ الْعَشَاءِ.",
+   "exUz": "Kechki ovqatdan keyin kitobni o‘qib tugatdi.",
+   "scene": "Sitting on a cozy sofa at night he turns the very last page of a thick book with a content smile, a bookmark in his hand."
+  },
+  {
+   "key": "tawaqqafa",
+   "group": "result",
+   "ar": "تَوَقَّفَ عَنْ",
+   "translit": "tavaqqafa an",
+   "uz": "To‘xtadi",
+   "nuance": "Ish tugamasdan to‘xtadi. Faoliyat عَنْ bilan keladi.",
+   "pattern": "تَوَقَّفَ عَنْ + faoliyat",
+   "exAr": "تَوَقَّفَ عَنِ الْكَلَامِ فَجْأَةً.",
+   "exUz": "U birdan gapirishdan to‘xtadi.",
+   "scene": "He suddenly stops in the middle of speaking, one hand raised, mouth half open, surprised expression, as if something interrupted him."
+  }
+ ],
+ "rule": "اِنْتَهَى — o‘zi tugadi, أَنْهَى — tugatdi; أَكْمَلَ — oxiriga yetkazdi, تَوَقَّفَ — to‘xtadi.",
+ "mistakes": [
+  {
+   "wrong": "اِنْتَهَى الرَّجُلُ الْعَمَلَ",
+   "right": "أَنْهَى الرَّجُلُ الْعَمَلَ",
+   "why": "Tugatdi — أَنْهَى, to‘ldiruvchi bilan"
+  },
+  {
+   "wrong": "أَنْهَى الدَّرْسُ",
+   "right": "اِنْتَهَى الدَّرْسُ",
+   "why": "Dars o‘zi tugadi — اِنْتَهَى"
+  },
+  {
+   "wrong": "تَوَقَّفَ الْكَلَامَ",
+   "right": "تَوَقَّفَ عَنِ الْكَلَامِ",
+   "why": "عَنْ shart"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Film soat o‘nda tugadi.",
+   "ar": "____ الْفِيلْمُ فِي السَّاعَةِ الْعَاشِرَةِ.",
+   "options": [
+    "أَنْهَى",
+    "اِنْتَهَى",
+    "أَكْمَلَ",
+    "فَتَّشَ"
+   ],
+   "answer": 1,
+   "why": "Film o‘zi tugadi, ega — «الْفِيلْمُ». Bu اِنْتَهَى."
+  },
+  {
+   "q": "Talaba uy vazifasini tugatdi.",
+   "ar": "____ الطَّالِبُ الْوَاجِبَ.",
+   "options": [
+    "اِنْتَهَى",
+    "أَنْهَى",
+    "تَوَقَّفَ",
+    "بَحَثَ"
+   ],
+   "answer": 1,
+   "why": "Kimdir ishni tugatdi va to‘ldiruvchi bor — أَنْهَى."
+  },
+  {
+   "q": "U kechqurun qahva ichishni to‘xtatdi.",
+   "ar": "____ عَنْ شُرْبِ الْقَهْوَةِ مَسَاءً.",
+   "options": [
+    "أَنْهَى",
+    "اِنْتَهَى",
+    "تَوَقَّفَ",
+    "أَكْمَلَ"
+   ],
+   "answer": 2,
+   "why": "«عَنْ» bilan faoliyatni to‘xtatish — تَوَقَّفَ عَنْ."
+  },
+  {
+   "q": "Tanaffusdan keyin u ishini davom ettirib tugatdi.",
+   "ar": "____ عَمَلَهُ بَعْدَ الِاسْتِرَاحَةِ.",
+   "options": [
+    "اِنْتَهَى",
+    "تَوَقَّفَ",
+    "أَكْمَلَ",
+    "وَجَدَ"
+   ],
+   "answer": 2,
+   "why": "Boshlangan ishni davom ettirib oxiriga yetkazdi — أَكْمَلَ."
+  }
+ ],
+ "narr": {
+  "intro": "Tugadi, tugatdi, oxiriga yetkazdi, to‘xtadi. Bular arab tilida to‘rt xil fe’l. Keling, farqini ko‘ramiz.",
+  "words": [
+   "Intaha — ish o‘zi tugadi. To‘ldiruvchi olmaydi.",
+   "Anha — kimdir ishni tugatdi.",
+   "Akmala — boshlangan ishni davom ettirib, oxiriga yetkazdi.",
+   "Tavaqqafa an — ish tugamasdan to‘xtadi. «An» bilan keladi."
+  ],
+  "outro": "Qisqasi: intaha — o‘zi tugadi, anha — tugatdi. Akmala — oxiriga yetkazdi, tavaqqafa — to‘xtadi. Endi postdagi testni ishlab ko‘ring!"
+ },
+ "code": "SF-23"
+}

@@ -1,0 +1,134 @@
+{
+ "num": 31,
+ "title": "Tayyorlash fe’llari",
+ "hook": "Hisobot tayyorladi, sumkani shayladi, kitoblarni tartibga soldi, palov pishirdi. Har biri boshqa fe’l!",
+ "groups": {
+  "process": "Tayyorlash",
+  "result": "Tartib va pishirish"
+ },
+ "cover": "He stands in a tidy home with a checklist clipboard (blank, no text), a packed suitcase, neat bookshelf and a steaming pot in the background kitchen.",
+ "words": [
+  {
+   "key": "aadda",
+   "group": "process",
+   "ar": "أَعَدَّ",
+   "translit": "a'adda",
+   "uz": "Tayyorladi",
+   "nuance": "Reja, hisobot yoki ovqatni tayyor holga keltirdi.",
+   "pattern": "أَعَدَّ + reja / hisobot",
+   "exAr": "أَعَدَّ الرَّجُلُ تَقْرِيرًا عَنِ الْمَشْرُوعِ.",
+   "exUz": "Erkak loyiha haqida hisobot tayyorladi.",
+   "scene": "At an office desk he neatly stacks printed pages into a folder, preparing a report, focused."
+  },
+  {
+   "key": "jahhaza",
+   "group": "process",
+   "ar": "جَهَّزَ",
+   "translit": "jahhaza",
+   "uz": "Shayladi, jihozladi",
+   "nuance": "Kerakli narsalar bilan ta’minladi: sumka, xona, mashina.",
+   "pattern": "جَهَّزَ + sumka / xona",
+   "exAr": "جَهَّزَ حَقِيبَتَهُ لِلسَّفَرِ.",
+   "exUz": "U safar uchun sumkasini shayladi.",
+   "scene": "He packs clothes, a passport-like small booklet (no text) and a water bottle into an open travel suitcase on a bed."
+  },
+  {
+   "key": "rattaba",
+   "group": "result",
+   "ar": "رَتَّبَ",
+   "translit": "rattaba",
+   "uz": "Tartibga soldi",
+   "nuance": "Narsalarni joyiga terib, tartibladi.",
+   "pattern": "رَتَّبَ + narsalar",
+   "exAr": "رَتَّبَ الْكُتُبَ عَلَى الرَّفِّ.",
+   "exUz": "U kitoblarni javonga tartib bilan terdi.",
+   "scene": "He places books neatly in order on a wooden shelf, organizing them by color."
+  },
+  {
+   "key": "tabakha",
+   "group": "result",
+   "ar": "طَبَخَ",
+   "translit": "tabaxa",
+   "uz": "Pishirdi",
+   "nuance": "Olovda ovqat pishirdi.",
+   "pattern": "طَبَخَ + ovqat",
+   "exAr": "طَبَخَ الْأَرُزَّ لِلْعَشَاءِ.",
+   "exUz": "U kechki ovqatga guruch pishirdi.",
+   "scene": "In a warm kitchen he stirs a big pot of rice on the stove, steam rising, happy cook expression."
+  }
+ ],
+ "rule": "أَعَدَّ va جَهَّزَ — tayyorlash; رَتَّبَ — tartib, طَبَخَ — pishirish.",
+ "mistakes": [
+  {
+   "wrong": "طَبَخَ تَقْرِيرًا",
+   "right": "أَعَدَّ تَقْرِيرًا",
+   "why": "Hisobot tayyorlash — أَعَدَّ"
+  },
+  {
+   "wrong": "جَهَّزَ الْكُتُبَ عَلَى الرَّفِّ",
+   "right": "رَتَّبَ الْكُتُبَ عَلَى الرَّفِّ",
+   "why": "Joyiga terish — رَتَّبَ"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Oshpaz mehmonlar uchun palov pishirdi.",
+   "ar": "____ الطَّبَّاخُ الْأَرُزَّ لِلضُّيُوفِ.",
+   "options": [
+    "رَتَّبَ",
+    "طَبَخَ",
+    "اِنْتَخَبَ",
+    "شَجَّعَ"
+   ],
+   "answer": 1,
+   "why": "Olovda pishirish — طَبَخَ."
+  },
+  {
+   "q": "U xonasini tartibga solib, hamma narsani joyiga qo‘ydi.",
+   "ar": "____ غُرْفَتَهُ وَوَضَعَ كُلَّ شَيْءٍ فِي مَكَانِهِ.",
+   "options": [
+    "طَبَخَ",
+    "رَتَّبَ",
+    "أَعَدَّ",
+    "خَسِرَ"
+   ],
+   "answer": 1,
+   "why": "Joy-joyiga terish — رَتَّبَ."
+  },
+  {
+   "q": "Kasalxona yangi bo‘limni zamonaviy uskunalar bilan jihozladi.",
+   "ar": "____ الْمُسْتَشْفَى الْقِسْمَ الْجَدِيدَ بِأَجْهِزَةٍ حَدِيثَةٍ.",
+   "options": [
+    "رَتَّبَ",
+    "طَبَخَ",
+    "جَهَّزَ",
+    "فَضَّلَ"
+   ],
+   "answer": 2,
+   "why": "Kerakli uskunalar bilan ta’minlash — جَهَّزَ."
+  },
+  {
+   "q": "O‘qituvchi ertangi dars uchun reja tayyorladi.",
+   "ar": "____ الْمُعَلِّمُ خُطَّةً لِدَرْسِ الْغَدِ.",
+   "options": [
+    "أَعَدَّ",
+    "طَبَخَ",
+    "اِبْتَسَمَ",
+    "خَسِرَ"
+   ],
+   "answer": 0,
+   "why": "Reja tayyorlash — أَعَدَّ."
+  }
+ ],
+ "narr": {
+  "intro": "Tayyorladi, shayladi, tartibga soldi, pishirdi. Arabchada bular to‘rt xil fe’l. Keling, farqini ko‘ramiz.",
+  "words": [
+   "A'adda — reja, hisobot yoki ovqatni tayyor holga keltirdi.",
+   "Jahhaza — kerakli narsalar bilan jihozladi, shaylab qo‘ydi.",
+   "Rattaba — narsalarni joyiga terib, tartibga soldi.",
+   "Tabaxa — olovda ovqat pishirdi."
+  ],
+  "outro": "Qisqasi: a'adda va jahhaza — tayyorlash. Rattaba — tartib, tabaxa — pishirish. Endi postdagi testni ishlab ko‘ring!"
+ },
+ "code": "SF-31"
+}

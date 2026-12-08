@@ -1,0 +1,134 @@
+{
+ "num": 30,
+ "title": "Yo‘qotish fe’llari",
+ "hook": "Hamyonini yo‘qotdi, vaqtini behuda o‘tkazdi, o‘yinda yutqazdi, uchrashuvni unutdi. To‘rt xil fe’l!",
+ "groups": {
+  "process": "Yo‘qotish",
+  "result": "Yutqazish va unutish"
+ },
+ "cover": "He pats his empty pockets with a puzzled worried face, a few question-mark-shaped swirls of light around him (no text), cozy hallway.",
+ "words": [
+  {
+   "key": "faqada",
+   "group": "process",
+   "ar": "فَقَدَ",
+   "translit": "faqada",
+   "uz": "Yo‘qotdi",
+   "nuance": "Narsa, odam yoki qobiliyatdan ayrildi; ko‘pincha qaytmaydi.",
+   "pattern": "فَقَدَ + narsa",
+   "exAr": "فَقَدَ الرَّجُلُ مِحْفَظَتَهُ فِي السُّوقِ.",
+   "exUz": "Erkak bozorda hamyonini yo‘qotdi.",
+   "scene": "In a busy market street he searches his pockets with a worried face, his wallet missing."
+  },
+  {
+   "key": "adaa",
+   "group": "process",
+   "ar": "أَضَاعَ",
+   "translit": "azo'a",
+   "uz": "Behuda ketkazdi",
+   "nuance": "Ehtiyotsizlik bilan yo‘qotdi yoki vaqtni behuda o‘tkazdi.",
+   "pattern": "أَضَاعَ + vaqt / narsa",
+   "exAr": "أَضَاعَ وَقْتًا طَوِيلًا أَمَامَ التِّلْفَازِ.",
+   "exUz": "U televizor oldida ko‘p vaqtini behuda o‘tkazdi.",
+   "scene": "He slumps lazily on a sofa with a remote control in front of a TV while a wall clock shows it is very late, slightly guilty face."
+  },
+  {
+   "key": "khasira",
+   "group": "result",
+   "ar": "خَسِرَ",
+   "translit": "xasira",
+   "uz": "Yutqazdi",
+   "nuance": "O‘yin, musobaqa yoki pulda yutqazdi, zarar ko‘rdi.",
+   "pattern": "خَسِرَ + o‘yin / pul",
+   "exAr": "خَسِرَ فَرِيقُهُ الْمُبَارَاةَ.",
+   "exUz": "Uning jamoasi o‘yinda yutqazdi.",
+   "scene": "In a stadium seat wearing a teal scarf he holds his head in disappointment after his team lost a football match."
+  },
+  {
+   "key": "nasiya",
+   "group": "result",
+   "ar": "نَسِيَ",
+   "translit": "nasiya",
+   "uz": "Unutdi",
+   "nuance": "Xotiradan chiqdi; narsa joyida, lekin esdan chiqqan.",
+   "pattern": "نَسِيَ + narsa / ish",
+   "exAr": "نَسِيَ مَوْعِدَ الطَّبِيبِ.",
+   "exUz": "U shifokor bilan uchrashuvni unutdi.",
+   "scene": "He slaps his forehead suddenly remembering something he forgot, a wall calendar with one day circled in red (no text or numbers)."
+  }
+ ],
+ "rule": "فَقَدَ va أَضَاعَ — yo‘qotish; خَسِرَ — yutqazish, نَسِيَ — unutish.",
+ "mistakes": [
+  {
+   "wrong": "خَسِرَ مِفْتَاحَهُ",
+   "right": "فَقَدَ مِفْتَاحَهُ",
+   "why": "Narsa yo‘qolsa — فَقَدَ"
+  },
+  {
+   "wrong": "فَقَدَ الْمُبَارَاةَ",
+   "right": "خَسِرَ الْمُبَارَاةَ",
+   "why": "O‘yinda yutqazish — خَسِرَ"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Bizning jamoa finalda yutqazdi.",
+   "ar": "____ فَرِيقُنَا فِي النِّهَائِيِّ.",
+   "options": [
+    "فَقَدَ",
+    "نَسِيَ",
+    "خَسِرَ",
+    "أَضَاعَ"
+   ],
+   "answer": 2,
+   "why": "O‘yinda yutqazish — خَسِرَ."
+  },
+  {
+   "q": "U uy vazifasini olib kelishni unutdi.",
+   "ar": "____ أَنْ يُحْضِرَ الْوَاجِبَ.",
+   "options": [
+    "خَسِرَ",
+    "نَسِيَ",
+    "فَقَدَ",
+    "أَضَاعَ"
+   ],
+   "answer": 1,
+   "why": "Esdan chiqarish — نَسِيَ."
+  },
+  {
+   "q": "U vaqtini o‘yinga behuda sarfladi.",
+   "ar": "____ وَقْتَهُ فِي اللَّعِبِ.",
+   "options": [
+    "أَضَاعَ",
+    "نَسِيَ",
+    "اِنْتَظَرَ",
+    "سَاعَدَ"
+   ],
+   "answer": 0,
+   "why": "Vaqtni behuda o‘tkazish — أَضَاعَ الْوَقْتَ."
+  },
+  {
+   "q": "Avariyadan keyin u xotirasini yo‘qotdi.",
+   "ar": "____ ذَاكِرَتَهُ بَعْدَ الْحَادِثِ.",
+   "options": [
+    "خَسِرَ",
+    "أَضَاعَ",
+    "فَقَدَ",
+    "نَسِيَ"
+   ],
+   "answer": 2,
+   "why": "Qobiliyatdan ayrilish — فَقَدَ الذَّاكِرَةَ."
+  }
+ ],
+ "narr": {
+  "intro": "Yo‘qotdi, behuda o‘tkazdi, yutqazdi, unutdi. Arabchada bular to‘rt xil fe’l. Keling, farqini ko‘ramiz.",
+  "words": [
+   "Faqada — narsa yoki odamdan ayrildi.",
+   "Azo'a — ehtiyotsizlik bilan yo‘qotdi yoki vaqtni behuda o‘tkazdi.",
+   "Xasira — o‘yinda yoki pulda yutqazdi.",
+   "Nasiya — esidan chiqdi, unutdi."
+  ],
+  "outro": "Qisqasi: faqada va azo'a — yo‘qotish. Xasira — yutqazish, nasiya — unutish. Endi postdagi testni ishlab ko‘ring!"
+ },
+ "code": "SF-30"
+}
