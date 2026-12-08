@@ -5,6 +5,27 @@ import { PublishError } from "./publish-error";
 import { attachYouTubePlaylist, ownedYouTubePlaylist, playlistWriteGranted } from "./youtube-playlists";
 import { nativeCarouselPublicationMessage } from "../../../shared/carousel-native";
 import { hydrateAssets } from "./asset-store";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// Telegram video o'lchamini bilmasa, vertikal videoni kvadratga yaqin qilib siqib ko'rsatadi.
+async function probeVideo(data: Buffer): Promise<{ width?: number; height?: number; duration?: number }> {
+  const dir = await mkdtemp(join(tmpdir(), "tg-video-"));
+  try {
+    const file = join(dir, "v.mp4");
+    await writeFile(file, data);
+    const r = await promisify(execFile)("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration", "-of", "json", file], { timeout: 20000 });
+    const j = JSON.parse(r.stdout);
+    return { width: j.streams?.[0]?.width, height: j.streams?.[0]?.height, duration: Math.round(Number(j.format?.duration) || 0) || undefined };
+  } catch {
+    return {};
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
 export { PublishError } from "./publish-error";
 type Account = {
   id: string;
@@ -226,9 +247,15 @@ export async function publish(
       const form = new FormData();
       form.append("chat_id", account.external_id);
       if (caption) form.append("caption", caption);
-      if (video) form.append("supports_streaming", "true");
       const bytes = assets[0].data;
       if (!bytes?.length) throw new PublishError("Media fayl o‘qilmadi.");
+      if (video) {
+        form.append("supports_streaming", "true");
+        const meta = await probeVideo(bytes);
+        if (meta.width) form.append("width", String(meta.width));
+        if (meta.height) form.append("height", String(meta.height));
+        if (meta.duration) form.append("duration", String(meta.duration));
+      }
       form.append(video ? "video" : "photo", new Blob([bytes], { type: assets[0].mime_type }), video ? "video.mp4" : assets[0].mime_type === "image/png" ? "image.png" : "image.jpg");
       if (!process.env.TELEGRAM_BOT_TOKEN) throw new PublishError("Telegram bot kaliti sozlanmagan.");
       r = await api(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${video ? "sendVideo" : "sendPhoto"}`, { method: "POST", body: form }, true);
