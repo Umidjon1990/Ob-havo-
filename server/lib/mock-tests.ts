@@ -34,7 +34,8 @@ export const DEFAULT_MOCK_CONFIG: MockConfig = {
   history: [
     { n: 1, listening: `${AT}/listening-test/1a821ff2-44b3-489c-98e3-b19cf92166f0`, reading: `${AT}/reading-test/c5033073-0119-4e8b-8a8b-75c8b638643d`,
       pdf: `${AT}/pdf/1a821ff2-44b3-489c-98e3-b19cf92166f0,c5033073-0119-4e8b-8a8b-75c8b638643d?nomi=CEFR%20Mock%201` },
-    { n: 2, listening: `${AT}/listening-test/51fae4d8-5193-45ac-9145-d7a43df23a77`, pdf: `${AT}/pdf/51fae4d8-5193-45ac-9145-d7a43df23a77?nomi=CEFR%20Mock%202` },
+    { n: 2, listening: `${AT}/listening-test/51fae4d8-5193-45ac-9145-d7a43df23a77`, reading: `${AT}/reading-test/ed431354-af61-41bf-9178-220532c7ed1a`,
+      pdf: `${AT}/pdf/51fae4d8-5193-45ac-9145-d7a43df23a77,ed431354-af61-41bf-9178-220532c7ed1a?nomi=CEFR%20Mock%202` },
   ],
 };
 
