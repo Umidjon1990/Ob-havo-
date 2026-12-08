@@ -5,7 +5,7 @@ import type { Express, Request, Response } from "express";
 import { z } from "zod";
 import { pool } from "../db";
 import { requireAdmin } from "../modules/media/security";
-import { tg, messageUrl, getWeeklyConfig } from "./weekly-tests";
+import { tg, messageUrl } from "./weekly-tests";
 import { renderMockCover } from "./mock-cover";
 
 export interface MockEntry { n: number; listening?: string; reading?: string; pdf?: string; post?: string }
@@ -15,6 +15,9 @@ export interface MockConfig {
   forwardChats: string[];
   arabictestUrl: string;
   allTestsUrl: string;
+  pageSize: number;
+  pageStart: number;
+  prevPageUrl: string;
   history: MockEntry[];
 }
 
@@ -24,10 +27,14 @@ export const DEFAULT_MOCK_CONFIG: MockConfig = {
   primaryChat: "@www_arabictest_uz",
   forwardChats: ["@zamonaviymedia"],
   arabictestUrl: AT,
-  allTestsUrl: "https://www.zamonaviytalim.uz/testlar",
+  allTestsUrl: "https://www.zamonaviytalim.uz/testlar/milliy",
+  pageSize: 15,
+  pageStart: 1,
+  prevPageUrl: "",
   history: [
-    { n: 1, listening: `${AT}/listening-test/1a821ff2-44b3-489c-98e3-b19cf92166f0`, reading: `${AT}/reading-test/c5033073-0119-4e8b-8a8b-75c8b638643d` },
-    { n: 2, listening: `${AT}/listening-test/51fae4d8-5193-45ac-9145-d7a43df23a77` },
+    { n: 1, listening: `${AT}/listening-test/1a821ff2-44b3-489c-98e3-b19cf92166f0`, reading: `${AT}/reading-test/c5033073-0119-4e8b-8a8b-75c8b638643d`,
+      pdf: `${AT}/pdf/1a821ff2-44b3-489c-98e3-b19cf92166f0,c5033073-0119-4e8b-8a8b-75c8b638643d?nomi=CEFR%20Mock%201` },
+    { n: 2, listening: `${AT}/listening-test/51fae4d8-5193-45ac-9145-d7a43df23a77`, pdf: `${AT}/pdf/51fae4d8-5193-45ac-9145-d7a43df23a77?nomi=CEFR%20Mock%202` },
   ],
 };
 
@@ -39,6 +46,9 @@ const configSchema = z.object({
   forwardChats: z.array(chatSchema).max(5),
   arabictestUrl: urlSchema,
   allTestsUrl: urlSchema,
+  pageSize: z.number().int().min(3).max(30),
+  pageStart: z.number().int().min(1),
+  prevPageUrl: z.union([urlSchema, z.literal("")]),
   history: z.array(z.object({ n: z.number().int().min(1), listening: urlSchema.optional(), reading: urlSchema.optional(), pdf: urlSchema.optional(), post: urlSchema.optional() })).max(200),
 });
 const idSchema = z.string().uuid();
@@ -86,38 +96,32 @@ export function tashkentDateText(at: Date, withTime = true) {
   return `${t.getUTCDate()}-${MONTHS[t.getUTCMonth()]}, ${WEEKDAYS[t.getUTCDay()]}${withTime ? ` · ${hm}` : ""}`;
 }
 
-export function mockCaption(n: number, dateText: string, test = false) {
-  return `🎓 <b>${test ? "SINOV · " : ""}MOCK TEST № ${n}</b> | Milliy sertifikat (CEFR)
+const visibleLength = (html: string) =>
+  html.replace(/<[^>]+>/g, "").replace(/&lt;|&gt;|&amp;|&quot;|&#39;/g, "x").length;
+
+/** Rasmli post izohi: test haqida ma'lumot + ichki mundarija (har bir mock o'z PDF postiga olib boradi). */
+export function mockPostCaption(opts: { n: number; dateText: string; entries: MockEntry[]; prevPageUrl?: string; test?: boolean }) {
+  const { n, dateText, entries, prevPageUrl, test } = opts;
+  const head = `🎓 <b>${test ? "SINOV · " : ""}MOCK TEST № ${n}</b> | Milliy sertifikat (CEFR)
 📅 ${dateText}
 
 🎧 <b>Tinglash</b> — 6 qism, 35 savol (~30 daqiqa)
 📕 <b>O‘qish</b> — 5 qism, 35 savol (60 daqiqa)
-
-📊 <b>Baholash (35 ball):</b>
-C1: 29–35 · B2: 21–28 · B1: 15–20 · A2: 10–14 · A1: 0–9
+📊 <b>Baholash:</b> C1 29–35 · B2 21–28 · B1 15–20 · A2 10–14 · A1 0–9
 
 ✅ Online ishlasangiz, natija va namunaviy sertifikat darhol chiqadi.
-🖨 PDF’ni chop etib, quyidagi imtihon audiosi bilan ham yechishingiz mumkin.
-
-#mock_test #milliy_sertifikat #arab_tili`;
-}
-
-export function mockContents(entries: MockEntry[], footerHtml: string, test = false) {
-  const lines = [...entries].sort((a, b) => a.n - b.n).map((e) => {
-    const parts = [
-      e.listening && `<a href="${e.listening}">🎧 Tinglash</a>`,
-      e.reading && `<a href="${e.reading}">📕 O‘qish</a>`,
-      e.pdf && `<a href="${e.pdf}">⬇️ PDF</a>`,
-    ].filter(Boolean);
-    const title = e.post ? `<a href="${e.post}"><b>Mock ${e.n}</b></a>` : `<b>Mock ${e.n}</b>`;
-    return `${keycap(e.n)} ${title} — ${parts.join(" · ")}`;
+🖨 PDF’ni chop etib ishlasangiz, tinglash audiosi PDF ichidagi QR kod orqali eshitiladi.`;
+  const list = [...entries].sort((a, b) => a.n - b.n).map((e) => {
+    const name = e.n === n ? `<b>Mock test № ${e.n}</b>` : `Mock test № ${e.n}`;
+    return `${keycap(e.n)} ${e.pdf ? `<a href="${e.pdf}">${name}</a>` : name}${e.n === n ? " 🆕" : ""}`;
   });
-  return `📚 <b>${test ? "SINOV · " : ""}MOCK TESTLAR — MUNDARIJA</b>
-<i>Milliy sertifikat (CEFR) · Tinglash + O‘qish, to‘liq imtihon formatida</i>
-
-${lines.join("\n")}
-
-${footerHtml}`.slice(0, 4000);
+  const prev = prevPageUrl ? `\n⬅️ <a href="${prevPageUrl}">Oldingi mock testlar</a>` : "";
+  const contents = `📚 <b>MUNDARIJA</b> <i>(PDF shakliga o‘tish)</i>\n${list.join("\n")}${prev}`;
+  const tags = `#mock_test #milliy_sertifikat #arab_tili`;
+  const footer = `📱 @www_arabictest_uz · 🌐 <a href="https://www.zamonaviytalim.uz/testlar">zamonaviytalim.uz/testlar</a>`;
+  let text = `${head}\n\n${contents}\n\n${footer}\n${tags}`;
+  if (visibleLength(text) > 1024) text = `${head}\n\n${contents}\n\n${tags}`;
+  return text;
 }
 
 // ─── Yuborish ──────────────────────────────────────────────────────────────────
@@ -153,8 +157,6 @@ export async function deliverMockRun(runId: string) {
     )).rows[0];
     if (!run) return;
     const config = await getMockConfig();
-    const weekly = await getWeeklyConfig().catch(() => null);
-    const footer = weekly?.footerHtml || "";
     const live = run.mode === "live";
     const n: number = run.number;
     const chat = run.primary_chat as string;
@@ -168,83 +170,56 @@ export async function deliverMockRun(runId: string) {
     let sentAny = false;
     try {
       // Hamma fayllarni oldindan tayyorlaymiz — yarim yo'lda to'xtab qolmaslik uchun.
-      const [cover, audio, pdf] = await Promise.all([
+      // Imtihon audiosi PDF dagi QR va online test uchun oldindan tayyor turishi kerak.
+      await examAudioUrl(base, d.listeningId);
+      const [cover, pdf] = await Promise.all([
         renderMockCover({ number: n, dateText: tashkentDateText(new Date(run.scheduled_at)) }),
-        examAudioUrl(base, d.listeningId).then((u) => fetchBuffer(u)),
         fetchBuffer(pdfUrl),
       ]);
       if (pdf.subarray(0, 5).toString() !== "%PDF-") throw new Error("PDF fayl emas");
 
-      // 1. Muqova + izoh + tugmalar
-      const keyboard = (extra: any[][] = []) => ({
-        inline_keyboard: [
-          [{ text: "🎧 Tinglash — online", url: lUrl }, { text: "📕 O‘qish — online", url: rUrl }],
-          ...extra,
-        ],
-      });
-      const photoForm = new FormData();
-      photoForm.set("chat_id", chat);
-      photoForm.set("caption", mockCaption(n, tashkentDateText(new Date(run.scheduled_at), false), !live));
-      photoForm.set("parse_mode", "HTML");
-      photoForm.set("reply_markup", JSON.stringify(keyboard([[{ text: "⬇️ PDF (chop etish uchun)", url: pdfUrl }]])));
-      photoForm.set("photo", new Blob([cover], { type: "image/jpeg" }), `mock-${n}.jpg`);
-      const photo = await tg("sendPhoto", photoForm);
-      sentAny = true;
-      msgs.chat = photo.chat;
-      msgs.cover = photo.message_id;
-      msgs.all.push(photo.message_id);
-      await save();
-
-      // 2. Imtihon audiosi
-      const audioForm = new FormData();
-      audioForm.set("chat_id", chat);
-      audioForm.set("title", `Mock ${n} — Tinglash (imtihon audiosi)`);
-      audioForm.set("performer", "Zamonaviy Ta’lim");
-      audioForm.set("caption", `🎧 <b>MOCK TEST № ${n} · Tinglash audiosi</b>\nDavlat imtihoni tartibida: ko‘rsatmalar, savollarni o‘qish vaqti, har bir audio 2 marta.\n\n#mock_test #tinglash`);
-      audioForm.set("parse_mode", "HTML");
-      audioForm.set("reply_markup", JSON.stringify({ inline_keyboard: [[{ text: "🎧 Online ishlash", url: lUrl }]] }));
-      audioForm.set("audio", new Blob([audio], { type: "audio/mpeg" }), `Mock ${n} - Tinglash.mp3`);
-      const aMsg = await tg("sendAudio", audioForm);
-      msgs.audio = aMsg.message_id;
-      msgs.all.push(aMsg.message_id);
-      await save();
-
-      // 3. PDF
+      // 1. O'quvchilar uchun PDF
       const pdfForm = new FormData();
       pdfForm.set("chat_id", chat);
-      pdfForm.set("caption", `📄 <b>MOCK TEST № ${n} · PDF</b>\nTinglash + O‘qish (70 savol). Chop etib ishlang, audio yuqorida.\n\n#mock_test #pdf`);
+      pdfForm.set("caption", `📄 <b>${live ? "" : "SINOV · "}MOCK TEST № ${n}</b> — o‘quvchilar uchun PDF\nTinglash + O‘qish, 70 savol. Tinglash audiosi PDF ichidagi QR kod orqali eshitiladi.\n\n#mock_test #pdf`);
       pdfForm.set("parse_mode", "HTML");
       pdfForm.set("document", new Blob([pdf], { type: "application/pdf" }), `Mock test ${n} - Zamonaviy Talim.pdf`);
       const pMsg = await tg("sendDocument", pdfForm);
+      sentAny = true;
+      msgs.chat = pMsg.chat;
       msgs.pdf = pMsg.message_id;
       msgs.all.push(pMsg.message_id);
       await save();
+      const pdfMsgUrl = messageUrl(msgs.chat, msgs.pdf);
 
-      const urls = { post: messageUrl(msgs.chat, msgs.cover), audio: messageUrl(msgs.chat, msgs.audio), pdf: messageUrl(msgs.chat, msgs.pdf) };
-
-      // 4. Mundarija
-      const entries = config.history.filter((e) => e.n !== n);
-      entries.push({ n, listening: lUrl, reading: rUrl, pdf: urls.pdf, post: urls.post });
-      const ann = await tg("sendMessage", {
-        chat_id: chat,
-        text: mockContents(entries, footer, !live),
-        parse_mode: "HTML",
-        link_preview_options: { is_disabled: true },
-        reply_markup: { inline_keyboard: [[{ text: "🎧 Tinglash", url: lUrl }, { text: "📕 O‘qish", url: rUrl }], [{ text: "🌐 Barcha testlar", url: config.allTestsUrl }]] },
-      });
-      msgs.contents = ann.message_id;
-      msgs.all.push(ann.message_id);
-      msgs.urls = { ...urls, contents: messageUrl(msgs.chat, ann.message_id), listening: lUrl, reading: rUrl };
+      // 2. Rasmli post: ma'lumot + ichki mundarija + tugmalar
+      let pageStart = config.pageStart;
+      let prevPageUrl = config.prevPageUrl;
+      if (live && n >= pageStart + config.pageSize) {
+        const last = [...config.history].filter((e) => e.post).sort((a, b) => b.n - a.n)[0];
+        if (last?.post) prevPageUrl = last.post;
+        pageStart = n;
+      }
+      const entries = [...config.history.filter((e) => e.n !== n && e.n >= pageStart), { n, listening: lUrl, reading: rUrl, pdf: pdfMsgUrl }];
+      const photoForm = new FormData();
+      photoForm.set("chat_id", chat);
+      photoForm.set("caption", mockPostCaption({ n, dateText: tashkentDateText(new Date(run.scheduled_at), false), entries, prevPageUrl, test: !live }));
+      photoForm.set("parse_mode", "HTML");
+      photoForm.set("reply_markup", JSON.stringify({
+        inline_keyboard: [
+          [{ text: "🎧 Tinglash — online", url: lUrl }, { text: "📕 O‘qish — online", url: rUrl }],
+          [{ text: "⬇️ PDF shakli", url: pdfMsgUrl }, { text: "📚 Mundarija", url: config.allTestsUrl }],
+        ],
+      }));
+      photoForm.set("photo", new Blob([cover], { type: "image/jpeg" }), `mock-${n}.jpg`);
+      const photo = await tg("sendPhoto", photoForm);
+      msgs.cover = photo.message_id;
+      msgs.all.push(photo.message_id);
+      const urls = { post: messageUrl(msgs.chat, msgs.cover), pdf: pdfMsgUrl };
+      msgs.urls = { ...urls, listening: lUrl, reading: rUrl };
       await save();
 
-      // 5. Muqova tugmalariga audio, PDF va mundarija havolalari
-      await tg("editMessageReplyMarkup", {
-        chat_id: chat,
-        message_id: msgs.cover,
-        reply_markup: keyboard([[{ text: "🎵 Audio", url: urls.audio }, { text: "⬇️ PDF", url: urls.pdf }], [{ text: "📚 Mundarija", url: msgs.urls.contents }]]),
-      });
-
-      // 6. Forward
+      // 3. Forward
       msgs.forwards = {};
       for (const target of run.forward_chats as string[]) {
         try {
@@ -260,7 +235,7 @@ export async function deliverMockRun(runId: string) {
       await pool.query("UPDATE mock_test_runs SET status='sent', sent_at=now(), error=NULL WHERE id=$1", [runId]);
       if (live) {
         const fresh = await getMockConfig();
-        await saveMockConfig({ ...fresh, history: [...fresh.history.filter((e) => e.n !== n), { n, listening: lUrl, reading: rUrl, pdf: urls.pdf, post: urls.post }].sort((a, b) => a.n - b.n) });
+        await saveMockConfig({ ...fresh, pageStart, prevPageUrl, history: [...fresh.history.filter((e) => e.n !== n), { n, listening: lUrl, reading: rUrl, pdf: urls.pdf, post: urls.post }].sort((a, b) => a.n - b.n) });
       }
       console.log(`✓ Mock ${n} (${run.mode}) yuborildi: ${chat}`);
     } catch (error: any) {

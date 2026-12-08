@@ -69,7 +69,7 @@ footer .tags{color:#9FC9C1;font-weight:600}
   <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="#E8B04B" stroke-width="2" stroke-linecap="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
    <b>O‘qish</b><span>5 qism · ${input.readingCount ?? 35} savol</span></div>
  </div>
- <footer><span class="date">${esc(input.dateText)}</span><span class="tags">Online · PDF · Audio</span></footer>
+ <footer><span class="date">${esc(input.dateText)}</span><span class="tags">Online · PDF</span></footer>
 </div></body></html>`;
 }
 
