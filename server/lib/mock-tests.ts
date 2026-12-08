@@ -112,7 +112,7 @@ export function mockPostCaption(opts: { n: number; dateText: string; entries: Mo
 📊 <b>Baholash:</b> C1 29–35 · B2 21–28 · B1 15–20 · A2 10–14 · A1 0–9
 
 ✅ Online ishlasangiz, natija va namunaviy sertifikat darhol chiqadi.
-🖨 PDF’da ishlasangiz: audio — PDF ichidagi QR orqali, javoblarni esa «✅ Javoblarni tekshirish» tugmasi orqali tekshirasiz.`;
+🖨 PDF’da ishlasangiz: audio — PDF ichidagi QR orqali, javoblarni esa «✅ Tekshirish» tugmasi orqali tekshirasiz (to‘liq yoki qism bo‘yicha).`;
   const list = [...entries].sort((a, b) => a.n - b.n).map((e) => {
     const name = e.n === n ? `<b>Mock test № ${e.n}</b>` : `Mock test № ${e.n}`;
     return `${keycap(e.n)} ${e.pdf ? `<a href="${e.pdf}">${name}</a>` : name}${e.n === n ? " 🆕" : ""}`;
@@ -159,8 +159,8 @@ function entriesFor(history: MockEntry[], chat: string, primary: string, n: numb
 export function mockKeyboard(lUrl: string, rUrl: string, pdfUrl: string, checkUrl: string, contentsUrl: string) {
   return {
     inline_keyboard: [
-      [{ text: "🎧 Tinglash — online", url: lUrl }, { text: "📕 O‘qish — online", url: rUrl }],
-      [{ text: "⬇️ PDF shakli", url: pdfUrl }, { text: "✅ Javoblarni tekshirish", url: checkUrl }],
+      [{ text: "🎧 Tinglash", url: lUrl }, { text: "📕 O‘qish", url: rUrl }],
+      [{ text: "📄 PDF", url: pdfUrl }, { text: "✅ Tekshirish", url: checkUrl }],
       [{ text: "📚 Mundarija", url: contentsUrl }],
     ],
   };
@@ -405,6 +405,9 @@ export function registerMockRoutes(app: Express) {
     const out: Record<string, string> = {};
     for (const [chat, v] of Object.entries<any>(run.messages?.chats || {})) {
       if (!v?.cover || !v?.urls) continue;
+      const entries = [...entriesFor(config.history, chat, run.primary_chat, run.number, 1).filter((e) => e.n < run.number), { n: run.number, pdf: v.urls.pdf }];
+      await tg("editMessageCaption", { chat_id: chat, message_id: v.cover, parse_mode: "HTML",
+        caption: mockPostCaption({ n: run.number, dateText: tashkentDateText(new Date(run.scheduled_at), false), entries, test: run.mode !== "live" }) }).catch(() => undefined);
       await tg("editMessageReplyMarkup", { chat_id: chat, message_id: v.cover,
         reply_markup: mockKeyboard(`${base}/listening-test/${d.listeningId}`, `${base}/reading-test/${d.readingId}`, v.urls.pdf, `${base}/tekshirish/${d.listeningId},${d.readingId}`, v.urls.post) });
       out[chat] = v.urls.post;
