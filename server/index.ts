@@ -76,6 +76,8 @@ app.use((req, res, next) => {
     startDailyNewsScheduler();
     startListeningScheduler();
     startReadingScheduler();
+    const { startWeeklyScheduler } = await import("./lib/weekly-tests");
+    startWeeklyScheduler();
   }
 
   await registerRoutes(httpServer, app);
