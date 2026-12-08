@@ -20,6 +20,8 @@ export interface ListeningPassage {
   dialog: DialogLine[];
   topicAr: string;
   topicUz: string;
+  /** Mavzular ro'yxatidan tanlangan kalit (takrorni oldini olish uchun). */
+  topicKey?: string;
 }
 
 export interface ListeningQuiz {
@@ -707,6 +709,7 @@ export async function generateListeningPassage(
           dialog,
           topicAr,
           topicUz: parsed.topicUz.trim(),
+          topicKey: topic,
         };
       }
 

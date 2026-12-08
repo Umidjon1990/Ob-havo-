@@ -19,6 +19,8 @@ export interface ReadingPassage {
   fullUz: string;
   topicAr: string;
   topicUz: string;
+  /** Mavzular ro'yxatidan tanlangan kalit (takrorni oldini olish uchun). */
+  topicKey?: string;
 }
 
 export interface ReadingQuiz {
@@ -251,6 +253,7 @@ export async function generateReadingPassage(
           fullUz,
           topicAr: (parsed.topicAr || parsed.titleAr).trim(),
           topicUz: (parsed.topicUz || parsed.titleUz).trim(),
+          topicKey: topic,
         };
       }
       console.warn(`Reading passage model ${model} rejected: ${validationError}`);

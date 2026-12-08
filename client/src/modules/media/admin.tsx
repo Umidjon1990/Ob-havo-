@@ -44,6 +44,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import LegacyAdmin from "@/modules/administration/legacy-admin";
+import WeeklyTestsPanel from "@/modules/learning/weekly-panel";
 import {
   loadMedia,
   mediaApi,
@@ -1226,6 +1227,7 @@ export default function MediaAdmin() {
                 </div>
               </>
             )}
+            {section === "learning" && <WeeklyTestsPanel />}
             {["weather", "learning", "news"].includes(section) && (
               <LegacyAdmin
                 key={section}

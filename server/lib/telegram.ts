@@ -770,7 +770,7 @@ ${levelLabel}
       audioBuffer,
     );
     await storage.updateListeningChannelAfterSend(channelId);
-    await storage.recordTopic(channelId, "listening", passage.topicAr);
+    await storage.recordTopic(channelId, "listening", passage.topicKey || passage.topicAr);
     if (hasClaim) await storage.completeLearningDelivery(channelId, "listening", dateKey);
     console.log(`✓ Listening done for ${channelId}, level used: ${level}`);
   } catch (error) {
@@ -910,7 +910,7 @@ ${levelLabel}
       { contentType: "reading", passage, quizzes: quizzesForDelivery },
     );
     await storage.updateReadingChannelAfterSend(channelId);
-    await storage.recordTopic(channelId, "reading", passage.topicAr);
+    await storage.recordTopic(channelId, "reading", passage.topicKey || passage.topicAr);
     if (hasClaim) await storage.completeLearningDelivery(channelId, "reading", dateKey);
     console.log(`✓ Reading done for ${channelId}, level used: ${level}`);
   } catch (error) {
