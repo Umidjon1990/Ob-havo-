@@ -204,7 +204,9 @@ export async function deliverMockRun(runId: string) {
     const config = await getMockConfig();
     const live = run.mode === "live";
     const n: number = run.number;
-    const chat = run.primary_chat as string;
+    // Jonli mocklar kanali sozlamadan olinadi (rejadagi postlar ham yangi kanalga ketadi).
+    const chat = (live ? config.primaryChat : run.primary_chat) as string;
+    const forwardChats = (live ? config.forwardChats : run.forward_chats) as string[];
     const base = config.arabictestUrl.replace(/\/$/, "");
     const d = run.data as { listeningId: string; readingId: string; pdfPath: string };
     const lUrl = `${base}/listening-test/${d.listeningId}`;
@@ -244,7 +246,7 @@ export async function deliverMockRun(runId: string) {
       msgs.urls = { ...first.urls, listening: lUrl, reading: rUrl };
       await save();
       const urls = first.urls;
-      for (const target of run.forward_chats as string[]) {
+      for (const target of forwardChats) {
         try {
           await new Promise((s) => setTimeout(s, 1500));
           msgs.chats[target] = await sendToChat(target, ctx);

@@ -215,6 +215,44 @@ async function resolvePrevLinks(text: string, accountId: string) {
   }
   return text;
 }
+// «So'z farqlari» seriyasi: har yangi post oxiriga shu sahifaning (21–40, 41–60 ...) to'liq mundarijasi qo'shiladi.
+// Oldingi sahifaga (1–20) havola: https://t.me/zamonaviymedia/8152.
+const FARQ_PAGE = 20;
+const FARQ_FIRST_PAGE_URL = "https://t.me/zamonaviymedia/8152";
+const htmlEsc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+async function withFarqContents(html: string, post: MediaPost, accountId: string) {
+  const num = Number(/FARQLARI\s*№\s*(\d+)/.exec(post.title)?.[1]);
+  const marker = '<h2 dir="ltr">📚 Mundarija</h2>';
+  if (!num || num <= FARQ_PAGE || !html.includes(marker)) return html;
+  const start = Math.floor((num - 1) / FARQ_PAGE) * FARQ_PAGE + 1;
+  const end = start + FARQ_PAGE - 1;
+  const rows = (await pool.query(
+    "SELECT p.title,p.caption,d.external_url,d.published_at FROM media_deliveries d JOIN media_posts p ON p.id=d.post_id WHERE d.account_id=$1 AND d.status='published' AND d.external_url IS NOT NULL AND p.format='article' AND p.title ~ 'FARQLARI\\s*№\\s*[0-9]+'",
+    [accountId],
+  )).rows;
+  const byNum = new Map<number, { title: string; url: string; at: number }>();
+  for (const r of rows) {
+    const n = Number(/FARQLARI\s*№\s*(\d+)/.exec(r.title)?.[1]);
+    if (!n || n >= num) continue;
+    const h1 = /<h1[^>]*>\s*(?:🔎\s*)?([^<]+)<\/h1>/.exec(r.caption)?.[1]?.trim() || r.title.split("·").pop()?.trim() || `№${n}`;
+    const at = new Date(r.published_at).getTime();
+    if (!byNum.has(n) || at > byNum.get(n)!.at) byNum.set(n, { title: h1, url: r.external_url, at });
+  }
+  let prevUrl = "";
+  let prevLabel = "";
+  if (start === FARQ_PAGE + 1) { prevUrl = FARQ_FIRST_PAGE_URL; prevLabel = `MUNDARIJA 1–${FARQ_PAGE}`; }
+  else {
+    const last = [...byNum.entries()].filter(([n]) => n < start).sort((a, b) => b[0] - a[0])[0];
+    if (last) { prevUrl = last[1].url; prevLabel = `MUNDARIJA ${start - FARQ_PAGE}–${start - 1}`; }
+  }
+  const myTitle = /<h1[^>]*>\s*(?:🔎\s*)?([^<]+)<\/h1>/.exec(html)?.[1]?.trim() || post.title;
+  const lines = [`<h2 dir="ltr">📚 MUNDARIJA ${start}–${end}</h2>`];
+  for (const [n, v] of [...byNum.entries()].filter(([n]) => n >= start).sort((a, b) => a[0] - b[0]))
+    lines.push(`<p dir="ltr">${n} — <a href="${htmlEsc(v.url)}">${htmlEsc(v.title)}</a></p>`);
+  lines.push(`<p dir="ltr"><b>${num} — ${htmlEsc(myTitle)}</b> 🆕</p>`);
+  if (prevUrl) lines.push(`<p dir="ltr">⬅️ <a href="${htmlEsc(prevUrl)}">${prevLabel}</a> (oldingi darslar shu yerda)</p>`);
+  return html.replace(marker, lines.join("\n"));
+}
 export async function publish(
   post: MediaPost,
   account: Account,
@@ -225,7 +263,8 @@ export async function publish(
   const raw =
     post.variants[account.platform as "telegram" | "instagram" | "youtube"] ??
     post.caption;
-  const caption = await resolvePrevLinks(raw, account.id);
+  let caption = await resolvePrevLinks(raw, account.id);
+  if (account.platform === "telegram" && post.format === "article") caption = await withFarqContents(caption, post, account.id);
   if (account.platform === "telegram") {
     const common = { chat_id: account.external_id };
     let r: any;
