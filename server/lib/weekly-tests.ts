@@ -451,7 +451,12 @@ ${level === "A1A2" ? "🟢 A1/A2 — Boshlang'ich" : "🔵 B1/B2 — O'rta daraj
         [{ text: "⬇️ PDF shakli", url: urls.pdf }, { text: "🌐 Barcha testlar", url: `${site}/testlar/mini` }],
       ],
     };
-    const ann = await tg("sendMessage", { chat_id: chat, text: annText, parse_mode: "HTML", link_preview_options: { is_disabled: true }, reply_markup: annMarkup });
+    // Rasm (banner) matn tepasida, pastida bosiladigan mundarija — bitta post. Forward qilinganda ham shunday ko'rinadi.
+    const bannerUrl = `${(process.env.APP_URL || (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : "https://web-production-d1f0.up.railway.app")).replace(/\/$/, "")}/haftalik-testlar.jpg`;
+    const ann = await tg("sendMessage", {
+      chat_id: chat, text: annText, parse_mode: "HTML", reply_markup: annMarkup,
+      link_preview_options: { url: bannerUrl, prefer_large_media: true, show_above_text: true },
+    });
     msgs.announcement = ann.message_id;
     msgs.all.push(ann.message_id);
     msgs.urls = { ...urls, announcement: messageUrl(msgs.chat, ann.message_id) };
@@ -461,14 +466,14 @@ ${level === "A1A2" ? "🟢 A1/A2 — Boshlang'ich" : "🔵 B1/B2 — O'rta daraj
     await tg("editMessageReplyMarkup", { chat_id: chat, message_id: msgs.listening.audio, reply_markup: buttons(lSite, urls.pdf, msgs.urls.announcement) });
     await tg("editMessageReplyMarkup", { chat_id: chat, message_id: msgs.reading.intro, reply_markup: buttons(rSite, urls.pdf, msgs.urls.announcement) });
 
-    // 6. Boshqa kanallarga forward
+    // 6. Boshqa kanallarga faqat eng oxirgi mundarija posti (rasm + mundarija + tugmalar) forward qilinadi.
+    // Test postlari va PDF forward qilinmaydi — ular faqat asosiy kanalda qoladi.
     msgs.forwards = {};
     for (const target of run.forward_chats as string[]) {
       try {
         await sleep(2000);
-        const ids = [...msgs.all].sort((a: number, b: number) => a - b);
-        const res = await tg("forwardMessages", { chat_id: target, from_chat_id: chat, message_ids: ids });
-        msgs.forwards[target] = { ok: true, ids: (res || []).map((x: any) => x.message_id) };
+        const res = await tg("forwardMessage", { chat_id: target, from_chat_id: chat, message_id: msgs.announcement });
+        msgs.forwards[target] = { ok: true, ids: [res?.message_id].filter(Boolean) };
       } catch (e: any) {
         msgs.forwards[target] = { ok: false, error: String(e?.message || e).slice(0, 300) };
       }
