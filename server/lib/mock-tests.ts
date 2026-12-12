@@ -1,4 +1,4 @@
-// Mock testlar (Milliy sertifikat, CEFR): Seshanba va Shanba kunlari, soat 20:00.
+// Mock testlar (Milliy sertifikat, CEFR): Seshanba va Shanba kunlari, soat 11:00 (So'z farqlaridan 1 soat keyin).
 // Testlar arabictest'da tayyorlanadi (online havola, imtihon audiosi, PDF); bu modul ularni Telegram postiga aylantiradi:
 // muqova + izoh + tugmalar → imtihon audiosi → PDF → mock testlar mundarijasi, so'ng boshqa kanallarga forward.
 import type { Express, Request, Response } from "express";
@@ -73,7 +73,18 @@ export async function ensureMockTables() {
       sent_at TIMESTAMPTZ
     );
     CREATE UNIQUE INDEX IF NOT EXISTS mock_test_runs_live_number ON mock_test_runs(number) WHERE mode='live' AND status<>'cancelled';
+    CREATE TABLE IF NOT EXISTS mock_test_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now());
   `);
+  // Bir martalik: mock vaqti 20:00 dan 11:00 ga (So'z farqlari 10:00 dan 1 soat keyin) — rejadagi hali chiqmagan mocklar ham.
+  const first = await pool.query("INSERT INTO mock_test_migrations(name) VALUES('time-11am') ON CONFLICT DO NOTHING RETURNING name");
+  if (first.rowCount) {
+    const moved = await pool.query(
+      `UPDATE mock_test_runs SET scheduled_at = scheduled_at - interval '9 hours'
+        WHERE mode='live' AND status='scheduled' AND scheduled_at - interval '9 hours' > now()
+          AND to_char(scheduled_at AT TIME ZONE 'Asia/Tashkent','HH24:MI')='20:00' RETURNING number, scheduled_at`,
+    );
+    console.log(`Mock vaqti 11:00 ga ko'chirildi: ${moved.rows.map((r: any) => `№${r.number} → ${new Date(r.scheduled_at).toISOString()}`).join(", ") || "rejada mock yo'q"}`);
+  }
 }
 
 export async function getMockConfig(): Promise<MockConfig> {
