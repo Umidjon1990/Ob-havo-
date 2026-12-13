@@ -14,6 +14,8 @@ const SITE_LIST = "https://www.zamonaviytalim.uz/juho";
 interface FeedItem {
   n: number; lessonId: number; youtubeId: string; title: string; topicAr: string; level: string; summary: string;
   publishAt: string; url: string; words: number; questions: number; test: { chat: string; request: string } | null;
+  /** Sodda format (Ko'r → Qoida → O'yin): words — so'z boyligi, questions — o'yinlar soni. */
+  play?: boolean;
 }
 interface Feed { now: string; items: FeedItem[]; published: { n: number; title: string; topicAr: string; url: string }[] }
 
@@ -56,7 +58,9 @@ export function juhoCaption(it: FeedItem, test: boolean) {
     esc(it.summary),
     "",
     "▶️ Multik — arabcha subtitr va o‘zbekcha tarjima bilan",
-    `🔤 ${it.words} ta so‘z · ✍️ ${it.questions} ta mashq · Daraja: ${esc(it.level)}`,
+    ...(it.play
+      ? ["📘 Bugungi qoida — multikdan misollar bilan", `🎮 ${it.questions} ta tez o‘yin · 📖 So‘z boyligi: ${it.words} ta so‘z`, `Daraja: ${esc(it.level)} · telefonda ham qulay`]
+      : [`🔤 ${it.words} ta so‘z · ✍️ ${it.questions} ta mashq · Daraja: ${esc(it.level)}`]),
     "Ro‘yxatdan o‘tish shart emas — tugmani bosing va o‘rganing.",
     "",
     "#juho #multik_dars #arab_tili",
@@ -108,7 +112,7 @@ async function deliver(it: FeedItem, feed: Feed, chat: string, kind: string) {
   if (!claim) return;
   const test = kind !== "live";
   try {
-    const cover = await renderJuhoCover({ n: it.n, title: it.title, topicAr: it.topicAr, level: it.level, words: it.words, questions: it.questions,
+    const cover = await renderJuhoCover({ n: it.n, title: it.title, topicAr: it.topicAr, level: it.level, words: it.words, questions: it.questions, play: !!it.play,
       dateText: dateText(test ? new Date() : new Date(it.publishAt)), thumb: await thumb(it.youtubeId) });
     const form = new FormData();
     form.set("chat_id", chat);
