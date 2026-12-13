@@ -80,6 +80,8 @@ app.use((req, res, next) => {
     startWeeklyScheduler();
     const { startMockScheduler } = await import("./lib/mock-tests");
     startMockScheduler();
+    const { startJuhoScheduler } = await import("./lib/juho-posts");
+    startJuhoScheduler();
   }
 
   await registerRoutes(httpServer, app);
