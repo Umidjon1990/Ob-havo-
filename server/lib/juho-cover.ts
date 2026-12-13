@@ -15,6 +15,8 @@ export interface JuhoCoverInput {
   level: string;
   words: number;
   questions: number;
+  /** Sodda format: questions — o'yinlar soni. */
+  play?: boolean;
   dateText: string;
   thumb?: Buffer | null; // YouTube kadri (jpeg)
 }
@@ -63,7 +65,7 @@ footer .date{background:#FFF6E5;color:#2A1A4F;border-color:#FFF6E5;margin-left:a
  <div class="frame">${thumb}<div class="play"><i></i></div></div>
  <h1>${esc(i.title)}</h1>
  <div class="ar">${esc(i.topicAr)}</div>
- <footer><span>${esc(i.level)}</span><span>${i.words} so‘z</span><span>${i.questions} mashq</span><span class="date">${esc(i.dateText)}</span></footer>
+ <footer><span>${esc(i.level)}</span><span>${i.words} so‘z</span><span>${i.questions} ${i.play ? "o‘yin" : "mashq"}</span><span class="date">${esc(i.dateText)}</span></footer>
 </div></body></html>`;
 }
 
