@@ -75,7 +75,7 @@ body{width:1280px;height:720px;overflow:hidden;position:relative;font-family:S,s
 <div class="brand"><img src="data:image/png;base64,${logo}" alt=""><div><b>ZAMONAVIY TA’LIM</b><span>Umidjon Abdurayimov</span></div></div>
 <div class="kicker">MIFTAHUL AROBIYYA<i>${esc(i.level)}</i></div>
 <div class="sec">${esc(i.section)}</div>
-<div class="lesson"><small>${i.bolim}-BO‘LIM</small><b>${i.dars}<em>-</em>DARS</b></div>
+<div class="lesson">${i.bolim ? `<small>${i.bolim}-BO‘LIM</small>` : `<small>&nbsp;</small>`}<b>${i.dars}<em>-</em>DARS</b></div>
 <div class="titles"><div class="ar">${esc(i.titleAr)}</div><div class="uz">${esc(i.titleUz)}</div></div>
 <div class="foot">zamonaviytalim.uz</div>
 </body></html>`;
