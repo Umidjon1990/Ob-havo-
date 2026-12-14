@@ -544,6 +544,9 @@ export async function adminPatchItem(id: number, body: any) {
       body.meta && typeof body.meta === "object" ? JSON.stringify(body.meta) : null],
   );
   if (!r.rowCount) throw new UserError("Topilmadi");
+  // Re-run the cover and playlist steps of an uploaded video; the video itself is never re-uploaded.
+  if (body.requeue === true)
+    await pool.query("UPDATE tg_video_imports SET status='new', attempts=0, error=NULL WHERE id=$1 AND status IN ('done','failed')", [id]);
   return r.rows[0];
 }
 const preparing = new Set<number>();
@@ -761,6 +764,8 @@ async function processRow(job: any, row: any, n: number, total: number) {
         if (!r.ok) throw await ytError(r, "muqova");
         await pool.query("UPDATE tg_video_imports SET meta = meta || '{\"thumb_set\":true}'::jsonb WHERE id=$1", [row.id]);
       } catch (e) {
+        // Out of API quota: keep the row (its video stays uploaded) and finish it after the reset.
+        if (isQuotaError(e)) throw e;
         coverNote = `\n⚠️ Muqova qo‘yilmadi: ${esc(e instanceof Error ? e.message : String(e))}`;
         console.error("[tg-video] cover", row.id, e);
       }
@@ -792,10 +797,11 @@ async function processRow(job: any, row: any, n: number, total: number) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[tg-video] row", row.id, msg);
     const reason: string = e?.reason || "";
-    if (/uploadLimitExceeded|quotaExceeded|rateLimitExceeded|dailyLimitExceeded/i.test(reason + msg)) {
+    if (isQuotaError(e)) {
       if (existsSync(file)) unlinkSync(file);
       await pool.query("UPDATE tg_video_imports SET status='new', upload_url=NULL, error=$2 WHERE id=$1", [row.id, msg]);
-      const at = new Date(Date.now() + 24 * 3600 * 1000 + 10 * 60000);
+      // The channel upload cap is a rolling 24 h window; the API quota resets at midnight Pacific time.
+      const at = /uploadLimitExceeded/i.test(reason + msg) ? new Date(Date.now() + 24 * 3600 * 1000 + 10 * 60000) : nextQuotaReset();
       await setJob({ resume_at: at, status_message_id: null });
       const done = (await pool.query("SELECT count(*)::int n FROM tg_video_imports WHERE status='done'")).rows[0].n;
       await say(j.chat_id, `⏸ YouTube kunlik limitiga yetildi (${done} ta yuklandi).\nErtaga ${at.toLocaleString("uz-UZ", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })} da o‘zi davom etadi.`);
@@ -816,6 +822,20 @@ async function processRow(job: any, row: any, n: number, total: number) {
     await pool.query("UPDATE tg_video_imports SET attempts=$2, error=$3 WHERE id=$1", [row.id, attempts, msg]);
     await setJob({ resume_at: new Date(Date.now() + 2 * 60000) });
   }
+}
+
+function isQuotaError(e: any) {
+  const text = `${e?.reason || ""} ${e instanceof Error ? e.message : String(e)}`;
+  return /uploadLimitExceeded|quotaExceeded|rateLimitExceeded|dailyLimitExceeded|YouTube limiti/i.test(text);
+}
+/** Next YouTube Data API quota reset (midnight America/Los_Angeles) plus a small margin. */
+export function nextQuotaReset(now = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(now).map((x) => [x.type, x.value]));
+  const local = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute);
+  const offset = Math.round((local - now.getTime()) / 3600000) * 3600000;
+  return new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + 1) - offset + 15 * 60000);
 }
 
 export function startVideoImportWorker() {
