@@ -65,6 +65,7 @@ body{width:1280px;height:720px;overflow:hidden;position:relative;font-family:S,s
 .lesson b{display:block;font-weight:900;font-size:${String(i.dars).length > 2 ? 112 : 150}px;letter-spacing:-5px;color:#0B2E5C}
 .lesson b em{font-style:normal;color:#E8452C}
 .titles{position:absolute;left:56px;top:${longAr ? 474 : 468}px;width:580px}
+.ar:empty{display:none}
 .ar{display:inline-block;max-width:580px;font-family:Nk;font-weight:700;font-size:${veryLongAr ? 36 : longAr ? 46 : 56}px;line-height:1.35;direction:rtl;background:var(--c);color:#fff;border-radius:14px;padding:0 22px 6px}
 .uz{margin-top:14px;font-weight:800;font-size:${longUz ? 24 : 30}px;color:#0B2E5C}
 .foot{position:absolute;left:56px;bottom:34px;font-weight:600;font-size:19px;color:#4A6488}
@@ -75,7 +76,7 @@ body{width:1280px;height:720px;overflow:hidden;position:relative;font-family:S,s
 <div class="brand"><img src="data:image/png;base64,${logo}" alt=""><div><b>ZAMONAVIY TA’LIM</b><span>Umidjon Abdurayimov</span></div></div>
 <div class="kicker">MIFTAHUL AROBIYYA<i>${esc(i.level)}</i></div>
 <div class="sec">${esc(i.section)}</div>
-<div class="lesson">${i.bolim ? `<small>${i.bolim}-BO‘LIM</small>` : `<small>&nbsp;</small>`}<b>${i.dars}<em>-</em>DARS</b></div>
+<div class="lesson">${i.bolim ? `<small>${i.bolim}-BO‘LIM</small>` : `<small>&nbsp;</small>`}<b>${/\d/.test(String(i.dars)) ? `${i.dars}<em>-</em>DARS` : esc(String(i.dars))}</b></div>
 <div class="titles"><div class="ar">${esc(i.titleAr)}</div><div class="uz">${esc(i.titleUz)}</div></div>
 <div class="foot">zamonaviytalim.uz</div>
 </body></html>`;
