@@ -700,10 +700,19 @@ async function processRow(j: any, row: any, n: number, total: number) {
     }
     // Playlist: appended in processing order.
     const token = (await youtubeAccess(account)).token;
+    // YouTube shows a new playlist item a few seconds late: re-check before counting a failure.
     const state = row.pl_state || {};
-    await attachYouTubePlaylist(token, { account_id: account.id, playlist_id: j.playlist_id }, account.external_id, videoId!, state,
-      async (s) => { await pool.query("UPDATE tg_video_imports SET pl_state=$2 WHERE id=$1", [row.id, JSON.stringify(s)]); });
-    await pool.query("UPDATE tg_video_imports SET status='done', error=NULL, upload_url=NULL, updated_at=now() WHERE id=$1", [row.id]);
+    for (const delay of [0, 5000, 15000, 30000]) {
+      if (delay) await new Promise((r) => setTimeout(r, delay));
+      try {
+        await attachYouTubePlaylist(token, { account_id: account.id, playlist_id: j.playlist_id }, account.external_id, videoId!, state,
+          async (s) => { await pool.query("UPDATE tg_video_imports SET pl_state=$2 WHERE id=$1", [row.id, JSON.stringify(s)]); });
+        break;
+      } catch (e) {
+        if (delay === 30000) throw e;
+      }
+    }
+    await pool.query("UPDATE tg_video_imports SET status='done', error=NULL, upload_url=NULL, attempts=0, updated_at=now() WHERE id=$1", [row.id]);
     for (const f of [file, `${file}.part`]) if (existsSync(f)) unlinkSync(f);
     await progressMessage(`✅ ${label}\nhttps://youtu.be/${videoId}${coverNote}`, true);
     await setJob({ status_message_id: null });
