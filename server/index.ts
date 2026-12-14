@@ -82,6 +82,8 @@ app.use((req, res, next) => {
     startMockScheduler();
     const { startJuhoScheduler } = await import("./lib/juho-posts");
     startJuhoScheduler();
+    const { startVideoImportWorker } = await import("./lib/tg-video-import");
+    startVideoImportWorker();
   }
 
   await registerRoutes(httpServer, app);

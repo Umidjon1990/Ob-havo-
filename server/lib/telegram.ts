@@ -63,6 +63,7 @@ interface TelegramMessage {
 interface TelegramUpdate {
   update_id: number;
   message?: TelegramMessage;
+  callback_query?: any;
 }
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -100,7 +101,9 @@ export async function sendTelegramMessage(chatId: number | string, text: string,
   return result;
 }
 
-export async function handleTelegramUpdate(update: TelegramUpdate) {
+export async function handleTelegramUpdate(update: TelegramUpdate, verified = false) {
+  const { handleVideoImportUpdate } = await import("./tg-video-import");
+  if (await handleVideoImportUpdate(update, verified)) return;
   if (!update.message) return;
 
   const { from, chat, text } = update.message;
@@ -277,7 +280,7 @@ export async function setTelegramWebhook(webhookUrl: string) {
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url: webhookUrl }),
+    body: JSON.stringify({ url: webhookUrl, secret_token: (await import("./tg-video-import")).webhookSecret() ?? undefined }),
   });
   
   return await response.json();
