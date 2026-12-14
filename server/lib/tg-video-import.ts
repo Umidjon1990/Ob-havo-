@@ -608,8 +608,11 @@ export async function adminImportChannel(body: { channel?: string; posts?: Array
   for (const p of posts) {
     const msg = (res.messages || []).find((m: any) => Number(m.id) === p.post);
     const doc = msg?.media?.document;
-    if (!(doc instanceof Api.Document) || !String(doc.mimeType || "").startsWith("video/")) { out.push({ post: p.post, ok: false, reason: msg ? "video emas" : "topilmadi" }); continue; }
-    const attr: any = doc.attributes.find((a: any) => a instanceof Api.DocumentAttributeVideo);
+    if (!doc || doc.className !== "Document" || !String(doc.mimeType || "").startsWith("video/")) {
+      out.push({ post: p.post, ok: false, reason: msg ? `video emas (${msg.className}/${msg.media?.className || "-"}/${doc?.mimeType || "-"})` : "topilmadi" });
+      continue;
+    }
+    const attr: any = doc.attributes.find((a: any) => a.className === "DocumentAttributeVideo");
     const r = await pool.query(
       `INSERT INTO tg_video_imports(chat_id,message_id,file_id,file_unique_id,file_size,duration,width,height,mime_type,file_name,caption,sort,meta)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,NULL,$10,$11,$12) ON CONFLICT (file_unique_id) DO UPDATE SET sort=COALESCE(EXCLUDED.sort, tg_video_imports.sort) RETURNING id`,
