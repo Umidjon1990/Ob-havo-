@@ -29,6 +29,8 @@ export function miftahCoverHtml(i: MiftahCoverInput): string {
     ? `<img class="shot" src="data:image/jpeg;base64,${i.frame.toString("base64")}" alt="">`
     : `<div class="shot blank"></div>`;
   const longAr = i.titleAr.length > 18;
+  const veryLongAr = i.titleAr.length > 28;
+  const longUz = i.titleUz.length > 30;
   const color = /^#[0-9a-fA-F]{6}$/.test(i.color || "") ? i.color! : "#0F5FB3";
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:">
@@ -62,9 +64,9 @@ body{width:1280px;height:720px;overflow:hidden;position:relative;font-family:S,s
 .lesson small{display:block;font-weight:800;font-size:40px;color:#4A6488;letter-spacing:1px;margin-left:4px}
 .lesson b{display:block;font-weight:900;font-size:${String(i.dars).length > 2 ? 112 : 150}px;letter-spacing:-5px;color:#0B2E5C}
 .lesson b em{font-style:normal;color:#E8452C}
-.titles{position:absolute;left:56px;top:${longAr ? 474 : 468}px;width:600px}
-.ar{display:inline-block;font-family:Nk;font-weight:700;font-size:${longAr ? 46 : 56}px;line-height:1.35;direction:rtl;background:var(--c);color:#fff;border-radius:14px;padding:0 24px 6px}
-.uz{margin-top:14px;font-weight:800;font-size:30px;color:#0B2E5C}
+.titles{position:absolute;left:56px;top:${longAr ? 474 : 468}px;width:580px}
+.ar{display:inline-block;max-width:580px;font-family:Nk;font-weight:700;font-size:${veryLongAr ? 36 : longAr ? 46 : 56}px;line-height:1.35;direction:rtl;background:var(--c);color:#fff;border-radius:14px;padding:0 22px 6px}
+.uz{margin-top:14px;font-weight:800;font-size:${longUz ? 24 : 30}px;color:#0B2E5C}
 .foot{position:absolute;left:56px;bottom:34px;font-weight:600;font-size:19px;color:#4A6488}
 </style></head><body>
 <div class="band"></div>
