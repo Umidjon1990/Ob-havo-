@@ -17,6 +17,7 @@ export interface MiftahCoverInput {
   titleUz: string;    // lesson title in Uzbek
   unitAr?: string;    // "الوَحْدَةُ الأُولَى"
   frame?: Buffer;     // a frame of the lesson video (book page)
+  color?: string;     // unit colour of the book (header band), e.g. "#0F5FB3"
 }
 
 export function miftahCoverHtml(i: MiftahCoverInput): string {
@@ -28,6 +29,7 @@ export function miftahCoverHtml(i: MiftahCoverInput): string {
     ? `<img class="shot" src="data:image/jpeg;base64,${i.frame.toString("base64")}" alt="">`
     : `<div class="shot blank"></div>`;
   const longAr = i.titleAr.length > 18;
+  const color = /^#[0-9a-fA-F]{6}$/.test(i.color || "") ? i.color! : "#0F5FB3";
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:">
 <style>
@@ -36,31 +38,32 @@ export function miftahCoverHtml(i: MiftahCoverInput): string {
 ${[600, 800, 900].map((w) => `@font-face{font-family:S;font-weight:${w};src:url(data:font/woff2;base64,${sansL(w)});unicode-range:U+0000-00FF,U+2018-201D}
 @font-face{font-family:S;font-weight:${w};src:url(data:font/woff2;base64,${sans(w)});unicode-range:U+0100-024F,U+02BB-02BC,U+1E00-1EFF}`).join("\n")}
 *{margin:0;padding:0;box-sizing:border-box}
+:root{--c:${color}}
 body{width:1280px;height:720px;overflow:hidden;position:relative;font-family:S,sans-serif;background:#F4F8FD;color:#0B2E5C}
-.band{position:absolute;right:0;top:0;width:560px;height:720px;background:#0F5FB3}
-.band:before{content:"";position:absolute;left:-120px;top:0;width:240px;height:720px;background:#0F5FB3;transform:skewX(-9deg)}
+.band{position:absolute;right:0;top:0;width:560px;height:720px;background:var(--c)}
+.band:before{content:"";position:absolute;left:-120px;top:0;width:240px;height:720px;background:var(--c);transform:skewX(-9deg)}
 .band:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px)}
 .page{position:absolute;right:58px;top:118px;width:610px;transform:rotate(-3.5deg);background:#fff;padding:12px;border-radius:10px;
  box-shadow:0 30px 60px rgba(6,26,56,.45),0 6px 14px rgba(6,26,56,.25)}
 .shot{display:block;width:586px;height:390px;object-fit:cover;border-radius:4px}
-.shot.blank{background:linear-gradient(#0F5FB3 0 16%,#EEF4FB 16%)}
+.shot.blank{background:linear-gradient(var(--c) 0 16%,#EEF4FB 16%)}
 .play{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:rgba(232,69,44,.94);box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .play:after{content:"";position:absolute;left:36px;top:27px;border-left:30px solid #fff;border-top:19px solid transparent;border-bottom:19px solid transparent}
 .unit{position:absolute;right:92px;top:40px;font-family:Nk;font-weight:700;font-size:44px;color:#fff;direction:rtl}
 .brand{position:absolute;left:56px;top:44px;display:flex;align-items:center;gap:14px}
 .brand img{width:58px;height:58px;border-radius:14px}
-.brand b{display:block;font-weight:900;font-size:22px;letter-spacing:2px;color:#0F5FB3}
+.brand b{display:block;font-weight:900;font-size:22px;letter-spacing:2px;color:var(--c)}
 .brand span{display:block;font-weight:600;font-size:17px;color:#4A6488;margin-top:2px}
 .kicker{position:absolute;left:56px;top:150px;font-weight:900;font-size:34px;letter-spacing:1px;color:#0B2E5C}
 .kicker i{font-style:normal;background:#E8452C;color:#fff;border-radius:10px;padding:2px 14px;margin-left:10px}
-.sec{position:absolute;left:56px;top:200px;font-weight:800;font-size:25px;color:#0F5FB3;display:flex;align-items:center;gap:10px}
+.sec{position:absolute;left:56px;top:200px;font-weight:800;font-size:25px;color:var(--c);display:flex;align-items:center;gap:10px}
 .sec:before{content:"";border-left:16px solid #E8452C;border-top:10px solid transparent;border-bottom:10px solid transparent}
 .lesson{position:absolute;left:52px;top:250px;line-height:.9}
 .lesson small{display:block;font-weight:800;font-size:40px;color:#4A6488;letter-spacing:1px;margin-left:4px}
 .lesson b{display:block;font-weight:900;font-size:150px;letter-spacing:-5px;color:#0B2E5C}
 .lesson b em{font-style:normal;color:#E8452C}
 .titles{position:absolute;left:56px;top:${longAr ? 474 : 468}px;width:600px}
-.ar{display:inline-block;font-family:Nk;font-weight:700;font-size:${longAr ? 46 : 56}px;line-height:1.35;direction:rtl;background:#0F5FB3;color:#fff;border-radius:14px;padding:0 24px 6px}
+.ar{display:inline-block;font-family:Nk;font-weight:700;font-size:${longAr ? 46 : 56}px;line-height:1.35;direction:rtl;background:var(--c);color:#fff;border-radius:14px;padding:0 24px 6px}
 .uz{margin-top:14px;font-weight:800;font-size:30px;color:#0B2E5C}
 .foot{position:absolute;left:56px;bottom:34px;font-weight:600;font-size:19px;color:#4A6488}
 </style></head><body>
