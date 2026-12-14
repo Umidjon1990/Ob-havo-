@@ -626,6 +626,22 @@ export async function adminImportChannel(body: { channel?: string; posts?: Array
   return out;
 }
 
+export async function adminCreatePlaylist(body: { title?: string; privacy?: string }) {
+  const title = String(body.title || "").trim();
+  if (!title) throw new UserError("title kerak");
+  const privacy = ["public", "unlisted", "private"].includes(String(body.privacy)) ? String(body.privacy) : "unlisted";
+  const yt = await youtube();
+  const existing = (await listYouTubePlaylists(yt.token, yt.account.external_id)).find((p: any) => p.title.trim().toLowerCase() === title.toLowerCase());
+  if (existing) return { playlist_id: existing.id, existed: true };
+  try {
+    return { playlist_id: (await createYouTubePlaylist(yt.token, yt.account.external_id, { title, description: SITE_LINE, privacy: privacy as any })).id };
+  } catch (e: any) {
+    const id = String(e?.message || "").match(/list=([A-Za-z0-9_-]+)/)?.[1];
+    if (id) return { playlist_id: id, unconfirmed: true };
+    throw e;
+  }
+}
+
 export async function adminStart(body: { playlist_title?: string; playlist_id?: string; privacy?: string; limit?: number }) {
   await ensureVideoImportTables();
   const privacy = ["public", "unlisted", "private"].includes(String(body.privacy)) ? String(body.privacy) : "unlisted";
@@ -679,7 +695,8 @@ async function tick() {
       if (j.state !== "running") return;
       if (j.resume_at && new Date(j.resume_at) > new Date()) return;
       const rows = await ordered();
-      const index = rows.findIndex((r) => r.status !== "done");
+      // Rows on hold (metadata not ready yet) wait; a row may carry its own playlist.
+      const index = rows.findIndex((r) => r.status !== "done" && !r.meta?.hold);
       if (index < 0) {
         await setJob({ state: "done" });
         await say(j.chat_id, `🎉 <b>Tayyor!</b> ${rows.length} ta video YouTube’da.\nPlaylist: https://www.youtube.com/playlist?list=${j.playlist_id}`);
@@ -694,7 +711,8 @@ async function tick() {
   }
 }
 
-async function processRow(j: any, row: any, n: number, total: number) {
+async function processRow(job: any, row: any, n: number, total: number) {
+  const j = { ...job, playlist_id: row.meta?.playlist_id || job.playlist_id, privacy: row.meta?.privacy || job.privacy };
   const file = `${WORK_DIR}/${row.id}.bin`;
   const label = `<b>${n}/${total}</b> · ${esc(row.title || "")}`;
   try {
