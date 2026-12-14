@@ -450,6 +450,14 @@ export async function registerRoutes(
   app.patch("/api/tg-video/items/:id", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminPatchItem(Number(req.params.id), req.body || {})));
   app.post("/api/tg-video/items/:id/prepare", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminPrepare(Number(req.params.id))));
   app.post("/api/tg-video/start", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminStart(req.body || {})));
+  app.get("/api/tg-video/items/:id/frame", requireAdmin, async (req, res) => {
+    try {
+      const jpg = await (await import("./lib/tg-video-import")).adminFrame(Number(req.params.id), Number(req.query.at ?? 4));
+      res.set("Content-Type", "image/jpeg").set("Cache-Control", "no-store").send(jpg);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
   app.get("/api/tg-video/items/:id/cover", requireAdmin, async (req, res) => {
     try {
       const jpg = await (await import("./lib/tg-video-import")).adminCover(Number(req.params.id));

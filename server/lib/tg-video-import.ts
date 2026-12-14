@@ -577,6 +577,19 @@ export async function adminCover(id: number) {
   }
   return renderCover(row);
 }
+export async function adminFrame(id: number, at: number) {
+  const file = `${WORK_DIR}/${id}.bin`;
+  if (!existsSync(file)) {
+    const row = (await pool.query("SELECT frame FROM tg_video_imports WHERE id=$1", [id])).rows[0];
+    if (row?.frame) return row.frame as Buffer;
+    throw new UserError("Video serverda yo‘q: avval /prepare");
+  }
+  const out = `${file}.peek.jpg`;
+  await promisify(execFile)("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(Math.max(0, at)), "-i", file, "-frames:v", "1", "-vf", "scale=1280:-2", "-q:v", "3", out], { timeout: 60000 });
+  const jpg = await readFile(out);
+  unlinkSync(out);
+  return jpg;
+}
 export async function adminStart(body: { playlist_title?: string; playlist_id?: string; privacy?: string; limit?: number }) {
   await ensureVideoImportTables();
   const privacy = ["public", "unlisted", "private"].includes(String(body.privacy)) ? String(body.privacy) : "unlisted";
