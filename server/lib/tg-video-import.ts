@@ -520,7 +520,7 @@ async function renderCover(row: any): Promise<Buffer> {
   if (!c) throw new UserError("Muqova ma’lumoti yo‘q");
   return renderMiftahCover({
     level: c.level || "A1", section: c.section || "Tinglash va so‘zlashuv", bolim: Number(c.bolim), dars: Number(c.dars),
-    titleAr: c.title_ar || "", titleUz: c.title_uz || "", unitAr: c.unit_ar || "", frame: row.frame || undefined,
+    titleAr: c.title_ar || "", titleUz: c.title_uz || "", unitAr: c.unit_ar || "", frame: row.frame || undefined, color: c.color,
   });
 }
 
