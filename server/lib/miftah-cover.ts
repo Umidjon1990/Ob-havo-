@@ -12,7 +12,7 @@ export interface MiftahCoverInput {
   level: string;      // "A1"
   section: string;    // "Tinglash va so‘zlashuv"
   bolim: number;      // unit number
-  dars: number;       // lesson number inside the unit
+  dars: number | string; // lesson number inside the unit ("3–4" for a combined video)
   titleAr: string;    // lesson title in Arabic (with harakat)
   titleUz: string;    // lesson title in Uzbek
   unitAr?: string;    // "الوَحْدَةُ الأُولَى"
@@ -60,7 +60,7 @@ body{width:1280px;height:720px;overflow:hidden;position:relative;font-family:S,s
 .sec:before{content:"";border-left:16px solid #E8452C;border-top:10px solid transparent;border-bottom:10px solid transparent}
 .lesson{position:absolute;left:52px;top:250px;line-height:.9}
 .lesson small{display:block;font-weight:800;font-size:40px;color:#4A6488;letter-spacing:1px;margin-left:4px}
-.lesson b{display:block;font-weight:900;font-size:150px;letter-spacing:-5px;color:#0B2E5C}
+.lesson b{display:block;font-weight:900;font-size:${String(i.dars).length > 2 ? 112 : 150}px;letter-spacing:-5px;color:#0B2E5C}
 .lesson b em{font-style:normal;color:#E8452C}
 .titles{position:absolute;left:56px;top:${longAr ? 474 : 468}px;width:600px}
 .ar{display:inline-block;font-family:Nk;font-weight:700;font-size:${longAr ? 46 : 56}px;line-height:1.35;direction:rtl;background:var(--c);color:#fff;border-radius:14px;padding:0 24px 6px}

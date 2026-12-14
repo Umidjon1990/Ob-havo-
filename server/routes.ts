@@ -449,6 +449,7 @@ export async function registerRoutes(
   app.get("/api/tg-video/items", requireAdmin, tgv(async () => (await import("./lib/tg-video-import")).adminItems()));
   app.patch("/api/tg-video/items/:id", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminPatchItem(Number(req.params.id), req.body || {})));
   app.post("/api/tg-video/items/:id/prepare", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminPrepare(Number(req.params.id))));
+  app.post("/api/tg-video/import-channel", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminImportChannel(req.body || {})));
   app.post("/api/tg-video/start", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminStart(req.body || {})));
   app.get("/api/tg-video/items/:id/frame", requireAdmin, async (req, res) => {
     try {
