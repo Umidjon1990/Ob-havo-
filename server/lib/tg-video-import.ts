@@ -13,6 +13,10 @@ import { PublishError } from "../modules/media/publish-error";
 import { youtubeAccess } from "../modules/media/providers";
 import { attachYouTubePlaylist, createYouTubePlaylist, listYouTubePlaylists } from "../modules/media/youtube-playlists";
 import { decodeBotFileId } from "./tg-file-id";
+import { execFile } from "child_process";
+import { promisify } from "util";
+import { readFile } from "fs/promises";
+import { renderMiftahCover } from "./miftah-cover";
 import { Api, TelegramClient } from "teleproto";
 import { StringSession } from "teleproto/sessions";
 import { returnBigInt } from "teleproto/Helpers";
@@ -54,6 +58,10 @@ export function ensureVideoImportTables(): Promise<void> {
         updated_at timestamptz NOT NULL DEFAULT now());
       CREATE TABLE IF NOT EXISTS tg_video_session (id integer PRIMARY KEY DEFAULT 1, session text NOT NULL);
       INSERT INTO tg_video_job(id) VALUES (1) ON CONFLICT DO NOTHING;
+      ALTER TABLE tg_video_imports ADD COLUMN IF NOT EXISTS sort integer;
+      ALTER TABLE tg_video_imports ADD COLUMN IF NOT EXISTS meta jsonb NOT NULL DEFAULT '{}'::jsonb;
+      ALTER TABLE tg_video_imports ADD COLUMN IF NOT EXISTS frame bytea;
+      ALTER TABLE tg_video_job ADD COLUMN IF NOT EXISTS limit_left integer;
     `);
   })().catch((e) => { tablesReady = null; throw e; });
   return tablesReady;
@@ -236,7 +244,9 @@ export async function handleVideoImportUpdate(update: Update, verified: boolean)
 }
 
 async function ordered() {
-  return (await pool.query("SELECT * FROM tg_video_imports WHERE status<>'skipped' ORDER BY chat_id, message_id")).rows;
+  return (await pool.query(`SELECT id, chat_id, message_id, file_id, file_unique_id, file_size, duration, width, height, mime_type, file_name, caption,
+    title, status, youtube_id, upload_url, pl_state, error, attempts, sort, meta FROM tg_video_imports
+    WHERE status<>'skipped' ORDER BY sort NULLS LAST, chat_id, message_id`)).rows;
 }
 
 async function listVideos(chatId: number) {
@@ -340,7 +350,7 @@ async function resume(chatId: number) {
   const j = await job();
   if (!j.playlist_id) { await say(chatId, "Avval /youtube bilan boshlang."); return; }
   await pool.query("UPDATE tg_video_imports SET status='new', attempts=0, error=NULL WHERE status='failed'");
-  await setJob({ state: "running", resume_at: null, chat_id: chatId });
+  await setJob({ state: "running", resume_at: null, chat_id: chatId, limit_left: null });
   await say(chatId, "▶️ Davom etmoqda.");
   kick();
 }
@@ -417,7 +427,8 @@ async function ytError(r: Response, where: string) {
   return e;
 }
 async function ytStart(token: string, size: number, mime: string, row: any, privacy: string) {
-  const description = [row.caption?.trim(), SITE_LINE].filter(Boolean).join("\n\n").replace(/[<>]/g, "").slice(0, 4900);
+  const description = (row.meta?.description || [row.caption?.trim(), SITE_LINE].filter(Boolean).join("\n\n"))
+    .replace(/\{playlist\}/g, row.playlist_url || "").replace(/[<>]/g, "").slice(0, 4900);
   const r = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status&notifySubscribers=false", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Upload-Content-Length": String(size), "X-Upload-Content-Type": mime || "video/mp4" },
@@ -483,6 +494,112 @@ async function ytUpload(token: string, url: string, file: string, size: number, 
   }
 }
 
+// ---------------------------------------------------------------- files, frames, covers
+async function ensureFile(row: any, file: string, progress: (pct: number) => void): Promise<number> {
+  mkdirSync(WORK_DIR, { recursive: true });
+  if (existsSync(file)) return statSync(file).size;
+  const free = await statfs("/tmp").then((s) => s.bavail * s.bsize).catch(() => Infinity);
+  if (row.file_size && Number(row.file_size) + 300 * 1024 ** 2 > free) throw new UserError(`Serverda joy yetmaydi (${fmtSize(row.file_size)} kerak).`);
+  await pool.query("UPDATE tg_video_imports SET status='downloading', updated_at=now() WHERE id=$1 AND status<>'done'", [row.id]);
+  progress(0);
+  return downloadVideo(row, file, progress);
+}
+
+async function saveFrame(row: any, file: string): Promise<Buffer> {
+  const at = Number(row.meta?.cover?.frame_at ?? 4);
+  const out = `${file}.frame.jpg`;
+  await promisify(execFile)("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(at), "-i", file, "-frames:v", "1", "-vf", "scale=1280:-2", "-q:v", "3", out], { timeout: 60000 });
+  const jpg = await readFile(out);
+  unlinkSync(out);
+  await pool.query("UPDATE tg_video_imports SET frame=$2 WHERE id=$1", [row.id, jpg]);
+  return jpg;
+}
+
+async function renderCover(row: any): Promise<Buffer> {
+  const c = row.meta?.cover;
+  if (!c) throw new UserError("Muqova ma’lumoti yo‘q");
+  return renderMiftahCover({
+    level: c.level || "A1", section: c.section || "Tinglash va so‘zlashuv", bolim: Number(c.bolim), dars: Number(c.dars),
+    titleAr: c.title_ar || "", titleUz: c.title_uz || "", unitAr: c.unit_ar || "", frame: row.frame || undefined,
+  });
+}
+
+// ---------------------------------------------------------------- admin api helpers
+export async function adminItems() {
+  await ensureVideoImportTables();
+  const rows = (await pool.query(`SELECT id, sort, title, status, youtube_id, error, file_size, duration, meta, frame IS NOT NULL AS has_frame,
+    left(caption, 300) AS caption, message_id FROM tg_video_imports WHERE status<>'skipped' ORDER BY sort NULLS LAST, chat_id, message_id`)).rows;
+  return { job: await job(), items: rows };
+}
+export async function adminPatchItem(id: number, body: any) {
+  await ensureVideoImportTables();
+  const r = await pool.query(
+    `UPDATE tg_video_imports SET title=COALESCE($2,title), sort=COALESCE($3,sort), meta = meta || COALESCE($4::jsonb,'{}'::jsonb), updated_at=now()
+     WHERE id=$1 RETURNING id, sort, title, meta`,
+    [id, typeof body.title === "string" ? body.title.replace(/[<>]/g, "").slice(0, 100) : null, Number.isInteger(body.sort) ? body.sort : null,
+      body.meta && typeof body.meta === "object" ? JSON.stringify(body.meta) : null],
+  );
+  if (!r.rowCount) throw new UserError("Topilmadi");
+  return r.rows[0];
+}
+const preparing = new Set<number>();
+export async function adminPrepare(id: number) {
+  await ensureVideoImportTables();
+  const row = (await pool.query("SELECT * FROM tg_video_imports WHERE id=$1", [id])).rows[0];
+  if (!row) throw new UserError("Topilmadi");
+  if (preparing.has(id)) return { started: false, busy: true };
+  preparing.add(id);
+  void (async () => {
+    try {
+      const file = `${WORK_DIR}/${row.id}.bin`;
+      await ensureFile(row, file, () => {});
+      await pool.query("UPDATE tg_video_imports SET status='new' WHERE id=$1 AND status='downloading'", [id]);
+      await saveFrame(row, file);
+    } catch (e) {
+      console.error("[tg-video] prepare", id, e);
+      await pool.query("UPDATE tg_video_imports SET status='new', error=$2 WHERE id=$1", [id, e instanceof Error ? e.message : String(e)]);
+    } finally {
+      preparing.delete(id);
+    }
+  })();
+  return { started: true };
+}
+export async function adminCover(id: number) {
+  const row = (await pool.query("SELECT * FROM tg_video_imports WHERE id=$1", [id])).rows[0];
+  if (!row) throw new UserError("Topilmadi");
+  if (row.meta?.cover?.frame_at != null && row.frame && row.meta.cover.frame_at !== row.meta.frame_at_used) {
+    /* frame_at changed: re-extract when the file is still on disk */
+    const file = `${WORK_DIR}/${row.id}.bin`;
+    if (existsSync(file)) {
+      row.frame = await saveFrame(row, file);
+      await pool.query("UPDATE tg_video_imports SET meta = meta || jsonb_build_object('frame_at_used', $2::numeric) WHERE id=$1", [id, row.meta.cover.frame_at]);
+    }
+  }
+  return renderCover(row);
+}
+export async function adminStart(body: { playlist_title?: string; playlist_id?: string; privacy?: string; limit?: number }) {
+  await ensureVideoImportTables();
+  const privacy = ["public", "unlisted", "private"].includes(String(body.privacy)) ? String(body.privacy) : "unlisted";
+  if (!process.env.TG_API_ID || !process.env.TG_API_HASH) throw new UserError("TG_API_ID / TG_API_HASH o‘rnatilmagan");
+  const yt = await youtube();
+  let playlistId = body.playlist_id;
+  let title = body.playlist_title?.trim() || "";
+  if (!playlistId) {
+    if (!title) throw new UserError("playlist_title kerak");
+    const existing = (await listYouTubePlaylists(yt.token, yt.account.external_id)).find((p: any) => p.title.trim().toLowerCase() === title.toLowerCase());
+    playlistId = existing ? existing.id : (await createYouTubePlaylist(yt.token, yt.account.external_id, { title, description: SITE_LINE, privacy: privacy as any })).id;
+  }
+  const admin = (await pool.query("SELECT telegram_id FROM tg_video_admins ORDER BY linked_at LIMIT 1")).rows[0];
+  const rows = await ordered();
+  for (let i = 0; i < rows.length; i++)
+    if (!rows[i].title) await pool.query("UPDATE tg_video_imports SET title=$2 WHERE id=$1", [rows[i].id, titleFrom(rows[i].caption, rows[i].file_name, title, i + 1)]);
+  await pool.query("UPDATE tg_video_imports SET status='new', attempts=0, error=NULL WHERE status='failed'");
+  await setJob({ state: "running", chat_id: admin?.telegram_id ?? null, account_id: yt.account.id, playlist_id: playlistId, playlist_title: title || null,
+    privacy, pending: "{}", resume_at: null, status_message_id: null, limit_left: body.limit && body.limit > 0 ? body.limit : null });
+  kick();
+  return { playlist_id: playlistId, privacy, limit: body.limit ?? null };
+}
+
 // ---------------------------------------------------------------- worker
 let busy = false;
 let statusEdit = { at: 0, text: "" };
@@ -536,15 +653,11 @@ async function processRow(j: any, row: any, n: number, total: number) {
     const account = (await pool.query("SELECT * FROM media_accounts WHERE id=$1", [j.account_id])).rows[0];
     if (!account) throw new UserError("YouTube hisobi topilmadi. /youtube bilan qayta boshlang.");
     let videoId: string | null = row.youtube_id;
+    row.playlist_url = `https://www.youtube.com/playlist?list=${j.playlist_id}`;
+    row.frame = (await pool.query("SELECT frame FROM tg_video_imports WHERE id=$1", [row.id])).rows[0]?.frame || null;
     if (!videoId) {
-      let size = existsSync(file) ? statSync(file).size : 0;
-      if (!size) {
-        const free = await statfs("/tmp").then((s) => s.bavail * s.bsize).catch(() => Infinity);
-        if (row.file_size && Number(row.file_size) + 300 * 1024 ** 2 > free) throw new UserError(`Serverda joy yetmaydi (${fmtSize(row.file_size)} kerak).`);
-        await pool.query("UPDATE tg_video_imports SET status='downloading', updated_at=now() WHERE id=$1", [row.id]);
-        await progressMessage(`⬇️ ${label}\nTelegramdan olinmoqda… 0%`, true);
-        size = await downloadVideo(row, file, (p) => void progressMessage(`⬇️ ${label}\nTelegramdan olinmoqda… ${p}%`));
-      }
+      const size = await ensureFile(row, file, (p) => void progressMessage(`⬇️ ${label}\nTelegramdan olinmoqda… ${p}%`, p === 0));
+      if (!row.frame && row.meta?.cover) row.frame = await saveFrame(row, file);
       let token = (await youtubeAccess(account)).token;
       let url = row.upload_url;
       if (!url) {
@@ -568,15 +681,37 @@ async function processRow(j: any, row: any, n: number, total: number) {
       videoId = video.id as string;
       await pool.query("UPDATE tg_video_imports SET youtube_id=$2, updated_at=now() WHERE id=$1", [row.id, videoId]);
     }
-    // Playlist: appended in processing order, which is the forwarded order.
+    // Cover: a failure never re-uploads the video; it is reported and the run goes on.
+    let coverNote = "";
+    if (row.meta?.cover && !row.meta?.thumb_set) {
+      try {
+        if (!row.frame && existsSync(file)) row.frame = await saveFrame(row, file);
+        const jpg = await renderCover(row);
+        const tk = (await youtubeAccess(account)).token;
+        const r = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId!)}&uploadType=media`, {
+          method: "POST", headers: { Authorization: `Bearer ${tk}`, "Content-Type": "image/jpeg" }, body: jpg, signal: AbortSignal.timeout(120000),
+        });
+        if (!r.ok) throw await ytError(r, "muqova");
+        await pool.query("UPDATE tg_video_imports SET meta = meta || '{\"thumb_set\":true}'::jsonb WHERE id=$1", [row.id]);
+      } catch (e) {
+        coverNote = `\n⚠️ Muqova qo‘yilmadi: ${esc(e instanceof Error ? e.message : String(e))}`;
+        console.error("[tg-video] cover", row.id, e);
+      }
+    }
+    // Playlist: appended in processing order.
     const token = (await youtubeAccess(account)).token;
     const state = row.pl_state || {};
     await attachYouTubePlaylist(token, { account_id: account.id, playlist_id: j.playlist_id }, account.external_id, videoId!, state,
       async (s) => { await pool.query("UPDATE tg_video_imports SET pl_state=$2 WHERE id=$1", [row.id, JSON.stringify(s)]); });
     await pool.query("UPDATE tg_video_imports SET status='done', error=NULL, upload_url=NULL, updated_at=now() WHERE id=$1", [row.id]);
     for (const f of [file, `${file}.part`]) if (existsSync(f)) unlinkSync(f);
-    await progressMessage(`✅ ${label}\nhttps://youtu.be/${videoId}`, true);
+    await progressMessage(`✅ ${label}\nhttps://youtu.be/${videoId}${coverNote}`, true);
     await setJob({ status_message_id: null });
+    if (j.limit_left != null) {
+      const left = Number(j.limit_left) - 1;
+      await setJob(left > 0 ? { limit_left: left } : { limit_left: null, state: "paused" });
+      if (left <= 0) await say(j.chat_id, "⏸ Sinov qismi tugadi. Tekshirib chiqing, so‘ng /davom — qolganlarini yuklash.");
+    }
   } catch (e: any) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[tg-video] row", row.id, msg);
