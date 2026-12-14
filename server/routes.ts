@@ -422,11 +422,33 @@ export async function registerRoutes(
   // Telegram webhook
   app.post("/api/telegram/webhook", async (req, res) => {
     try {
-      await handleTelegramUpdate(req.body);
+      const { webhookSecret } = await import("./lib/tg-video-import");
+      const secret = webhookSecret();
+      const header = req.get("X-Telegram-Bot-Api-Secret-Token");
+      if (header && secret && header !== secret) return res.status(403).json({ error: "forbidden" });
+      await handleTelegramUpdate(req.body, !!secret && header === secret);
       res.json({ ok: true });
     } catch (error) {
       console.error("Telegram webhook error:", error);
       res.status(500).json({ error: "Failed to process update" });
+    }
+  });
+
+  // Telegram -> YouTube video import: one-time link for the admin and webhook secret.
+  app.post("/api/tg-video/link", requireAdmin, async (_req, res) => {
+    try {
+      const { createLinkCode } = await import("./lib/tg-video-import");
+      res.json({ url: await createLinkCode() });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+  app.post("/api/tg-video/secure-webhook", requireAdmin, async (_req, res) => {
+    try {
+      const { secureWebhook } = await import("./lib/tg-video-import");
+      res.json(await secureWebhook());
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
   });
 
