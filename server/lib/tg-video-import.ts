@@ -388,7 +388,10 @@ async function downloadVideo(row: any, dest: string, progress: (pct: number) => 
   const client = await telegramClient();
   let location: any, dcId: number | undefined, size = Number(row.file_size || 0);
   try {
-    const res: any = await client.invoke(new Api.messages.GetMessages({ id: [new Api.InputMessageID({ id: Number(row.message_id) })] }));
+    const src = row.meta?.source;
+    const res: any = src?.channel
+      ? await client.invoke(new Api.channels.GetMessages({ channel: await client.getInputEntity(src.channel), id: [new Api.InputMessageID({ id: Number(src.post) })] }))
+      : await client.invoke(new Api.messages.GetMessages({ id: [new Api.InputMessageID({ id: Number(row.message_id) })] }));
     const doc = res.messages?.[0]?.media?.document;
     if (doc instanceof Api.Document) {
       location = new Api.InputDocumentFileLocation({ id: doc.id, accessHash: doc.accessHash, fileReference: doc.fileReference, thumbSize: "" });
@@ -399,6 +402,7 @@ async function downloadVideo(row: any, dest: string, progress: (pct: number) => 
     console.warn("[tg-video] getMessages failed, using file_id", e instanceof Error ? e.message : e);
   }
   if (!location) {
+    if (row.meta?.source?.channel) throw new Error(`Kanal posti topilmadi: ${row.meta.source.channel}/${row.meta.source.post}`);
     const f = decodeBotFileId(row.file_id);
     location = new Api.InputDocumentFileLocation({ id: returnBigInt(f.id.toString()), accessHash: returnBigInt(f.accessHash.toString()), fileReference: f.fileReference, thumbSize: "" });
     dcId = f.dcId;
@@ -519,7 +523,7 @@ async function renderCover(row: any): Promise<Buffer> {
   const c = row.meta?.cover;
   if (!c) throw new UserError("Muqova ma’lumoti yo‘q");
   return renderMiftahCover({
-    level: c.level || "A1", section: c.section || "Tinglash va so‘zlashuv", bolim: Number(c.bolim), dars: Number(c.dars),
+    level: c.level || "A1", section: c.section || "Tinglash va so‘zlashuv", bolim: Number(c.bolim), dars: String(c.dars),
     titleAr: c.title_ar || "", titleUz: c.title_uz || "", unitAr: c.unit_ar || "", frame: row.frame || undefined, color: c.color,
   });
 }
@@ -590,6 +594,35 @@ export async function adminFrame(id: number, at: number) {
   unlinkSync(out);
   return jpg;
 }
+// Imports video posts straight from a channel where this bot is an admin (no forwarding needed).
+export async function adminImportChannel(body: { channel?: string; posts?: Array<{ post: number; sort?: number }> }) {
+  await ensureVideoImportTables();
+  const channel = String(body.channel || "").replace(/^@/, "");
+  const posts = (body.posts || []).filter((p) => Number.isInteger(p.post) && p.post > 0).slice(0, 100);
+  if (!/^[A-Za-z0-9_]{4,64}$/.test(channel) || !posts.length) throw new UserError("channel va posts kerak");
+  const client = await telegramClient();
+  const input: any = await client.getInputEntity(channel);
+  const res: any = await client.invoke(new Api.channels.GetMessages({ channel: input, id: posts.map((p) => new Api.InputMessageID({ id: p.post })) }));
+  const channelId = String(input.channelId ?? input.channel_id ?? "0");
+  const out = [];
+  for (const p of posts) {
+    const msg = (res.messages || []).find((m: any) => Number(m.id) === p.post);
+    const doc = msg?.media?.document;
+    if (!(doc instanceof Api.Document) || !String(doc.mimeType || "").startsWith("video/")) { out.push({ post: p.post, ok: false, reason: msg ? "video emas" : "topilmadi" }); continue; }
+    const attr: any = doc.attributes.find((a: any) => a instanceof Api.DocumentAttributeVideo);
+    const r = await pool.query(
+      `INSERT INTO tg_video_imports(chat_id,message_id,file_id,file_unique_id,file_size,duration,width,height,mime_type,file_name,caption,sort,meta)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,NULL,$10,$11,$12) ON CONFLICT (file_unique_id) DO UPDATE SET sort=COALESCE(EXCLUDED.sort, tg_video_imports.sort) RETURNING id`,
+      [-Number(channelId), p.post, `channel:${channel}:${p.post}`, `channel:${channelId}:${p.post}`, Number(doc.size.toString()),
+        attr ? Math.round(Number(attr.duration)) : null, attr?.w ?? null, attr?.h ?? null, doc.mimeType, msg.message || null,
+        Number.isInteger(p.sort) ? p.sort : null, JSON.stringify({ source: { channel, post: p.post } })],
+    );
+    out.push({ post: p.post, ok: true, id: r.rows[0].id, mb: Math.round(Number(doc.size.toString()) / 1e6), sec: attr ? Math.round(Number(attr.duration)) : null,
+      head: String(msg.message || "").replace(/\s+/g, " ").slice(0, 120) });
+  }
+  return out;
+}
+
 export async function adminStart(body: { playlist_title?: string; playlist_id?: string; privacy?: string; limit?: number }) {
   await ensureVideoImportTables();
   const privacy = ["public", "unlisted", "private"].includes(String(body.privacy)) ? String(body.privacy) : "unlisted";
