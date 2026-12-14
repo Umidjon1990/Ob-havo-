@@ -443,6 +443,21 @@ export async function registerRoutes(
       res.status(500).json({ error: error.message });
     }
   });
+  const tgv = (fn: (req: any) => Promise<any>) => async (req: any, res: any) => {
+    try { res.json(await fn(req)); } catch (error: any) { res.status(400).json({ error: error.message }); }
+  };
+  app.get("/api/tg-video/items", requireAdmin, tgv(async () => (await import("./lib/tg-video-import")).adminItems()));
+  app.patch("/api/tg-video/items/:id", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminPatchItem(Number(req.params.id), req.body || {})));
+  app.post("/api/tg-video/items/:id/prepare", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminPrepare(Number(req.params.id))));
+  app.post("/api/tg-video/start", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminStart(req.body || {})));
+  app.get("/api/tg-video/items/:id/cover", requireAdmin, async (req, res) => {
+    try {
+      const jpg = await (await import("./lib/tg-video-import")).adminCover(Number(req.params.id));
+      res.set("Content-Type", "image/jpeg").set("Cache-Control", "no-store").send(jpg);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
   app.post("/api/tg-video/secure-webhook", requireAdmin, async (_req, res) => {
     try {
       const { secureWebhook } = await import("./lib/tg-video-import");
