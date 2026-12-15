@@ -688,11 +688,106 @@ async function progressMessage(text: string, force = false) {
 
 export function kick() { setTimeout(() => void tick(), 100); }
 
+// ---------------------------------------------------------------- publishing (unlisted → public)
+/** Miftahul Arobiyya levels that are published: their uploaded lessons become public on YouTube
+ *  (videos and their playlists) and are listed for the Zamonaviy Ta'lim site. */
+export const PUBLIC_LEVELS = ["A1"];
+let publishResumeAt = 0;
+let publishing = false;
+
+/** Lessons of a published level, in book order, for the site. */
+export async function publicMiftah(level: string) {
+  await ensureVideoImportTables();
+  if (!PUBLIC_LEVELS.includes(level)) return { level, lessons: [] };
+  const rows = (await pool.query(
+    `SELECT id, sort, title, youtube_id, duration, meta FROM tg_video_imports
+      WHERE status='done' AND youtube_id IS NOT NULL AND meta->'cover'->>'level'=$1 ORDER BY sort NULLS LAST, chat_id, message_id`, [level])).rows;
+  return {
+    level,
+    lessons: rows.map((r: any) => {
+      const c = r.meta?.cover || {};
+      return { youtube_id: r.youtube_id, title: r.title, duration: r.duration, playlist_id: r.meta?.playlist_id || null, section: c.section || "",
+        bolim: Number(c.bolim) || 0, dars: String(c.dars ?? ""), title_ar: c.title_ar || "", title_uz: c.title_uz || "", unit_ar: c.unit_ar || "",
+        public: !!r.meta?.public_at };
+    }),
+  };
+}
+
+async function ytJson(url: string, token: string, init: RequestInit = {}, where = "") {
+  const r = await fetch(url, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers || {}) }, signal: AbortSignal.timeout(60000) });
+  if (!r.ok) throw await ytError(r, where);
+  return r.json();
+}
+
+/** Makes uploaded lessons of PUBLIC_LEVELS public (cheap: 50 units per video), then their playlists.
+ *  Runs before uploads so the daily quota goes to publishing first; stops at the quota and resumes after the reset. */
+export async function publishTick() {
+  if (publishing || Date.now() < publishResumeAt) return;
+  publishing = true;
+  try {
+    await ensureVideoImportTables();
+    await pool.query("CREATE TABLE IF NOT EXISTS tg_video_public_playlists (playlist_id text PRIMARY KEY, at timestamptz NOT NULL DEFAULT now())");
+    const rows = (await pool.query(
+      `SELECT id, youtube_id, meta FROM tg_video_imports WHERE status='done' AND youtube_id IS NOT NULL
+        AND meta->'cover'->>'level' = ANY($1) AND NOT (meta ? 'public_at') ORDER BY sort NULLS LAST, id`, [PUBLIC_LEVELS])).rows;
+    const lists = (await pool.query(
+      `SELECT DISTINCT meta->>'playlist_id' AS id FROM tg_video_imports WHERE meta->'cover'->>'level' = ANY($1) AND meta->>'playlist_id' IS NOT NULL
+        AND meta->>'playlist_id' NOT IN (SELECT playlist_id FROM tg_video_public_playlists)`, [PUBLIC_LEVELS])).rows.map((r: any) => r.id as string);
+    if (!rows.length && !lists.length) return;
+    const account = await youtubeAccount();
+    const token = (await youtubeAccess(account)).token;
+    let made = 0;
+    for (let i = 0; i < rows.length; i += 50) {
+      const chunk = rows.slice(i, i + 50);
+      const got = await ytJson(`https://www.googleapis.com/youtube/v3/videos?part=status&id=${chunk.map((r: any) => r.youtube_id).join(",")}`, token, {}, "holat");
+      const byId = new Map((got.items || []).map((v: any) => [v.id, v.status]));
+      for (const row of chunk) {
+        const st: any = byId.get(row.youtube_id);
+        if (!st) continue; // deleted or not visible to this channel: left as is
+        if (st.privacyStatus !== "public") {
+          const { uploadStatus, failureReason, rejectionReason, madeForKids, ...keep } = st;
+          await ytJson("https://www.googleapis.com/youtube/v3/videos?part=status", token, {
+            method: "PUT", body: JSON.stringify({ id: row.youtube_id, status: { ...keep, privacyStatus: "public" } }) }, "ommaviy qilish");
+          made++;
+        }
+        await pool.query(`UPDATE tg_video_imports SET meta = meta || jsonb_build_object('public_at', now()::text) WHERE id=$1`, [row.id]);
+      }
+    }
+    // A playlist goes public once every lesson in it is public.
+    const pending = (await pool.query(
+      `SELECT DISTINCT meta->>'playlist_id' AS id FROM tg_video_imports WHERE meta->'cover'->>'level' = ANY($1)
+        AND (status<>'done' OR NOT (meta ? 'public_at'))`, [PUBLIC_LEVELS])).rows.map((r: any) => r.id);
+    let madeLists = 0;
+    for (const id of lists.filter((x) => !pending.includes(x))) {
+      const got = await ytJson(`https://www.googleapis.com/youtube/v3/playlists?part=snippet,status&id=${encodeURIComponent(id)}`, token, {}, "playlist");
+      const p = got.items?.[0];
+      if (p && p.status?.privacyStatus !== "public") {
+        const { title, description, defaultLanguage } = p.snippet || {};
+        await ytJson("https://www.googleapis.com/youtube/v3/playlists?part=snippet,status", token, {
+          method: "PUT", body: JSON.stringify({ id, snippet: { title, description, ...(defaultLanguage ? { defaultLanguage } : {}) }, status: { privacyStatus: "public" } }) }, "playlist ommaviy");
+        madeLists++;
+      }
+      await pool.query("INSERT INTO tg_video_public_playlists(playlist_id) VALUES ($1) ON CONFLICT DO NOTHING", [id]);
+    }
+    if (made || madeLists) {
+      const j = await job();
+      await say(j.chat_id, `🌍 ${PUBLIC_LEVELS.join(", ")}: ${made} ta video${madeLists ? ` va ${madeLists} ta playlist` : ""} ommaviy qilindi.`);
+    }
+  } catch (e) {
+    if (isQuotaError(e)) publishResumeAt = nextQuotaReset().getTime();
+    else publishResumeAt = Date.now() + 30 * 60000;
+    console.error("[tg-video] publish", e instanceof Error ? e.message : e);
+  } finally {
+    publishing = false;
+  }
+}
+
 async function tick() {
   if (busy) return;
   busy = true;
   try {
     await ensureVideoImportTables();
+    await publishTick();
     for (;;) {
       const j = await job();
       if (j.state !== "running") return;
@@ -843,5 +938,8 @@ export function startVideoImportWorker() {
     .then(() => pool.query("UPDATE tg_video_imports SET status='new' WHERE status IN ('downloading','uploading')"))
     .then(() => kick())
     .catch((e) => console.error("[tg-video] start", e));
+  // Publishing also runs when no upload job is active.
+  setTimeout(() => void publishTick(), 20000);
+  setInterval(() => void publishTick(), 20 * 60000);
   setInterval(() => void tick(), 60000).unref();
 }
