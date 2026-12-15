@@ -446,6 +446,15 @@ export async function registerRoutes(
   const tgv = (fn: (req: any) => Promise<any>) => async (req: any, res: any) => {
     try { res.json(await fn(req)); } catch (error: any) { res.status(400).json({ error: error.message }); }
   };
+  // Published Miftahul Arobiyya lessons (public YouTube videos) for the Zamonaviy Ta'lim site.
+  app.get("/api/public/miftah/:level", async (req, res) => {
+    try {
+      res.set("Access-Control-Allow-Origin", "*").set("Cache-Control", "public, max-age=300");
+      res.json(await (await import("./lib/tg-video-import")).publicMiftah(String(req.params.level).toUpperCase()));
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
   app.get("/api/tg-video/items", requireAdmin, tgv(async () => (await import("./lib/tg-video-import")).adminItems()));
   app.patch("/api/tg-video/items/:id", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminPatchItem(Number(req.params.id), req.body || {})));
   app.post("/api/tg-video/items/:id/prepare", requireAdmin, tgv(async (req) => (await import("./lib/tg-video-import")).adminPrepare(Number(req.params.id))));
