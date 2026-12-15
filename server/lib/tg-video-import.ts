@@ -733,8 +733,15 @@ export async function publishTick() {
     const lists = (await pool.query(
       `SELECT DISTINCT meta->>'playlist_id' AS id FROM tg_video_imports WHERE meta->'cover'->>'level' = ANY($1) AND meta->>'playlist_id' IS NOT NULL
         AND meta->>'playlist_id' NOT IN (SELECT playlist_id FROM tg_video_public_playlists)`, [PUBLIC_LEVELS])).rows.map((r: any) => r.id as string);
-    if (!rows.length && !lists.length) return;
     const account = await youtubeAccount();
+    // Lessons uploaded under the job-wide playlist carry no playlist id: find the level's playlists by title.
+    const named = (await pool.query("SELECT 1 FROM tg_video_public_playlists WHERE playlist_id LIKE 'title:%' LIMIT 1")).rowCount === 0;
+    if (named) {
+      const all = await listYouTubePlaylists((await youtubeAccess(account)).token, account.external_id).catch(() => [] as any[]);
+      for (const p of all as any[])
+        if (/miftah/i.test(p.title || "") && PUBLIC_LEVELS.some((l) => new RegExp(`\\b${l}\\b`, "i").test(p.title || "")) && !lists.includes(p.id)) lists.push(p.id);
+    }
+    if (!rows.length && !lists.length) return;
     const token = (await youtubeAccess(account)).token;
     let made = 0;
     for (let i = 0; i < rows.length; i += 50) {
@@ -754,11 +761,12 @@ export async function publishTick() {
       }
     }
     // A playlist goes public once every lesson in it is public.
+    // Only once no uploaded lesson of these levels is still unlisted.
     const pending = (await pool.query(
-      `SELECT DISTINCT meta->>'playlist_id' AS id FROM tg_video_imports WHERE meta->'cover'->>'level' = ANY($1)
-        AND (status<>'done' OR NOT (meta ? 'public_at'))`, [PUBLIC_LEVELS])).rows.map((r: any) => r.id);
+      `SELECT count(*)::int AS n FROM tg_video_imports WHERE meta->'cover'->>'level' = ANY($1) AND status='done' AND NOT (meta ? 'public_at')`,
+      [PUBLIC_LEVELS])).rows[0].n;
     let madeLists = 0;
-    for (const id of lists.filter((x) => !pending.includes(x))) {
+    for (const id of pending ? [] : lists) {
       const got = await ytJson(`https://www.googleapis.com/youtube/v3/playlists?part=snippet,status&id=${encodeURIComponent(id)}`, token, {}, "playlist");
       const p = got.items?.[0];
       if (p && p.status?.privacyStatus !== "public") {
@@ -769,6 +777,7 @@ export async function publishTick() {
       }
       await pool.query("INSERT INTO tg_video_public_playlists(playlist_id) VALUES ($1) ON CONFLICT DO NOTHING", [id]);
     }
+    if (named && !pending) await pool.query("INSERT INTO tg_video_public_playlists(playlist_id) VALUES ('title:' || $1) ON CONFLICT DO NOTHING", [PUBLIC_LEVELS.join(",")]);
     if (made || madeLists) {
       const j = await job();
       await say(j.chat_id, `🌍 ${PUBLIC_LEVELS.join(", ")}: ${made} ta video${madeLists ? ` va ${madeLists} ta playlist` : ""} ommaviy qilindi.`);
