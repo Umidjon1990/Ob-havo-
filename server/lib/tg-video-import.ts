@@ -691,7 +691,7 @@ export function kick() { setTimeout(() => void tick(), 100); }
 // ---------------------------------------------------------------- publishing (unlisted → public)
 /** Miftahul Arobiyya levels that are published: their uploaded lessons become public on YouTube
  *  (videos and their playlists) and are listed for the Zamonaviy Ta'lim site. */
-export const PUBLIC_LEVELS = ["A1"];
+export const PUBLIC_LEVELS = ["A1", "A2"];
 let publishResumeAt = 0;
 let publishing = false;
 
@@ -735,7 +735,8 @@ export async function publishTick() {
         AND meta->>'playlist_id' NOT IN (SELECT playlist_id FROM tg_video_public_playlists)`, [PUBLIC_LEVELS])).rows.map((r: any) => r.id as string);
     const account = await youtubeAccount();
     // Lessons uploaded under the job-wide playlist carry no playlist id: find the level's playlists by title.
-    const named = (await pool.query("SELECT 1 FROM tg_video_public_playlists WHERE playlist_id LIKE 'title:%' LIMIT 1")).rowCount === 0;
+    // Marker per set of levels: adding a level (A2) searches the playlists by title again.
+    const named = (await pool.query("SELECT 1 FROM tg_video_public_playlists WHERE playlist_id = 'title:' || $1", [PUBLIC_LEVELS.join(",")])).rowCount === 0;
     if (named) {
       const all = await listYouTubePlaylists((await youtubeAccess(account)).token, account.external_id).catch(() => [] as any[]);
       for (const p of all as any[])
