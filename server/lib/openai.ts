@@ -1,9 +1,10 @@
 import OpenAI from "openai";
+import { TEXT_MODEL, useTextModel } from "./ai-model";
 
 // Supports both Replit AI Integrations and standard OpenAI API key (for Railway etc.)
 const isReplit = !!process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
 
-const openai = new OpenAI(
+const openai = useTextModel(new OpenAI(
   isReplit
     ? {
         baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
@@ -12,7 +13,7 @@ const openai = new OpenAI(
     : {
         apiKey: process.env.OPENAI_API_KEY,
       }
-);
+));
 
 export async function generateWeatherAdvice(
   region: string,
@@ -26,7 +27,7 @@ export async function generateWeatherAdvice(
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      model: TEXT_MODEL, // the owner chose GPT-6.2 Sol for every AI feature (Dec 2026)
       messages: [{ role: "user", content: prompt }],
       max_completion_tokens: 150,
     });
@@ -50,7 +51,7 @@ export async function generateVocabularyExample(
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: TEXT_MODEL,
       messages: [{ role: "user", content: prompt }],
       max_completion_tokens: 100,
     });
@@ -74,7 +75,7 @@ Faqat JSON qaytaring, boshqa hech narsa yo'q.`;
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: TEXT_MODEL,
       messages: [{ role: "user", content: prompt }],
       max_completion_tokens: 500,
     });

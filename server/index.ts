@@ -126,6 +126,7 @@ app.use((req, res, next) => {
     },
     () => {
       log(`serving on port ${port}`);
+      void import("./lib/openai").then(async ({ openai }) => (await import("./lib/ai-model")).aiSelfTest(openai, "ob-havo-ai"));
     },
   );
 })();

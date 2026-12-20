@@ -1,12 +1,13 @@
 import OpenAI from "openai";
+import { TEXT_MODEL, useTextModel } from "./ai-model";
 import { isPredominantlyArabic, shuffleQuizOptions, stripArabicDiacritics, validateQuizQuality } from "./quiz-quality";
 
 const isReplit = !!process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
-const openai = new OpenAI(
+const openai = useTextModel(new OpenAI(
   isReplit
     ? { baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL, apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY }
     : { apiKey: process.env.OPENAI_API_KEY }
-);
+));
 
 export type ReadingLevel = "A1A2" | "B1B2";
 
@@ -223,8 +224,7 @@ export async function generateReadingPassage(
   ]
 }`;
 
-  // gpt-4o is the supported structured-text model in this environment.
-  const models = ["gpt-4o", "gpt-4o", "gpt-4o"];
+  const models = [TEXT_MODEL, TEXT_MODEL, TEXT_MODEL];
   for (const model of models) {
     try {
       console.log(`Reading passage model: ${model}`);
@@ -350,7 +350,7 @@ ${passage.fullAr}
   }
 ]`;
 
-  const models = ["gpt-4o", "gpt-4o", "gpt-4o"];
+  const models = [TEXT_MODEL, TEXT_MODEL, TEXT_MODEL];
   for (const model of models) {
     try {
       const response = await openai.chat.completions.create({

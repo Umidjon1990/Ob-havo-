@@ -1,4 +1,5 @@
 import { openai } from "./openai";
+import { TEXT_MODEL } from "./ai-model";
 
 export interface DailyNews {
   topic: string;
@@ -204,7 +205,7 @@ export async function generateDailyNews(): Promise<DailyNews | null> {
   "imagePrompt": "Vivid description for image generation, no text"
 }`;
 
-  const models = ["gpt-5", "gpt-4o", "gpt-4-turbo"];
+  const models = [TEXT_MODEL, TEXT_MODEL];
 
   for (const model of models) {
     try {
@@ -370,7 +371,7 @@ Faqat JSON qaytaring:
   "explanation": "Nima uchun bu to'g'ri javob (qisqacha)"
 }`;
 
-  const models = ["gpt-5", "gpt-4o", "gpt-4-turbo"];
+  const models = [TEXT_MODEL, TEXT_MODEL];
   for (const model of models) {
     try {
       const response = await openai.chat.completions.create({

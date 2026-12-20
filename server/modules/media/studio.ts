@@ -133,6 +133,7 @@ async function saveOutputs(job: any, outputs: {name:string;mime_type:string;data
 }
 async function planStudio(project: StudioProject) {
   const { openai } = await import("../../lib/openai");
+  const { textModel } = await import("../../lib/ai-model");
   const content: any[] = [{type:"text",text:JSON.stringify({brief:project.brief,approved_script:project.script,script_locked:project.script_locked,style_bible:project.style_bible,format:project.format})}];
   if (project.sample_asset_id) {
     const sample = (await hydrateAssets((await pool.query("SELECT data,storage_key FROM media_assets WHERE id=$1",[project.sample_asset_id])).rows))[0];
@@ -151,7 +152,7 @@ async function planStudio(project: StudioProject) {
       }
     } finally {await rm(dir,{recursive:true,force:true});}
   }
-  const response=await openai.chat.completions.create({model:process.env.MEDIA_TEXT_MODEL||"gpt-5",response_format:{type:"json_object"},max_completion_tokens:7000,messages:[{role:"system",content:"You are a cinematic production director. Return JSON with script:string, sample_analysis:string, shots:array. Each shot: id, title, prompt (English, <=2000 chars including all identity and style instructions), video_prompt (English <=1500), duration (2..60), subtitle. Total duration <=180, 1..32 shots. Preserve approved_script EXACTLY if supplied; never revise locked text. Keep father-daughter identities, clothes, room and action consistent with the brief and style bible. No claim to have heard sample audio. If no sample is supplied, say no sample was analyzed. This is a draft, no images or videos have been generated."},{role:"user",content}]},{timeout:180000,maxRetries:0});
+  const response=await openai.chat.completions.create({model:textModel(process.env.MEDIA_TEXT_MODEL),response_format:{type:"json_object"},max_completion_tokens:7000,messages:[{role:"system",content:"You are a cinematic production director. Return JSON with script:string, sample_analysis:string, shots:array. Each shot: id, title, prompt (English, <=2000 chars including all identity and style instructions), video_prompt (English <=1500), duration (2..60), subtitle. Total duration <=180, 1..32 shots. Preserve approved_script EXACTLY if supplied; never revise locked text. Keep father-daughter identities, clothes, room and action consistent with the brief and style bible. No claim to have heard sample audio. If no sample is supplied, say no sample was analyzed. This is a draft, no images or videos have been generated."},{role:"user",content}]},{timeout:180000,maxRetries:0});
   const output=z.object({script:z.string().max(12000),sample_analysis:z.string().max(8000),shots:z.array(z.record(z.unknown())).min(1).max(32)}).parse(JSON.parse(response.choices[0]?.message?.content||"{}"));
   const candidate=studioProjectSchema.parse({...projectInput(project),script:project.script_locked?project.script:output.script,shots:output.shots});
   return {draft:candidate,sample_analysis:output.sample_analysis,usage:response.usage||null,cost_known:false};
