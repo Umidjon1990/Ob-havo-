@@ -1,12 +1,13 @@
 import OpenAI from "openai";
+import { TEXT_MODEL, useTextModel } from "./ai-model";
 import { isPredominantlyArabic, stripArabicDiacritics, validateQuizQuality } from "./quiz-quality";
 
 const isReplit = !!process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
-const openai = new OpenAI(
+const openai = useTextModel(new OpenAI(
   isReplit
     ? { baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL, apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY }
     : { apiKey: process.env.OPENAI_API_KEY }
-);
+));
 
 export type ListeningLevel = "A1A2" | "B1B2";
 
@@ -526,7 +527,7 @@ function anonymizeKnownPersonalNames(text: string): string {
 async function failsPersonalNameAudit(text: string): Promise<boolean> {
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: TEXT_MODEL,
       messages: [{
         role: "user",
         content: `Review this educational listening dialog. Does it contain any personal name, person reference by name, greeting addressed to a named person, or title that includes a person's name in Arabic or Uzbek? Speaker markers [M] and [F] are allowed. Reply with exactly YES if it contains any name; otherwise reply with exactly NO.\n\n${text}`,
@@ -653,7 +654,7 @@ export async function generateListeningPassage(
   "topicUz": "Mavzu o‘zbekcha qisqa"
 }`;
 
-  const models = ["gpt-4o", "gpt-4o", "gpt-4o"];
+  const models = [TEXT_MODEL, TEXT_MODEL, TEXT_MODEL];
   let retryFeedback = "";
   for (let attempt = 0; attempt < models.length; attempt++) {
     const model = models[attempt];
@@ -676,7 +677,6 @@ export async function generateListeningPassage(
             schema: LISTENING_PASSAGE_JSON_SCHEMA,
           },
         },
-        temperature: 0.3,
         max_completion_tokens: 2500,
       });
       const content = response.choices[0]?.message?.content || "";
@@ -767,7 +767,7 @@ ${passage.arabicText}
   ]
 }`;
 
-  const models = ["gpt-4o", "gpt-4o", "gpt-4o"];
+  const models = [TEXT_MODEL, TEXT_MODEL, TEXT_MODEL];
   for (const model of models) {
     try {
       console.log(`Listening quiz model: ${model}`);

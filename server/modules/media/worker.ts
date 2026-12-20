@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { pool } from "../../db";
 import { openai } from "../../lib/openai";
+import { textModel } from "../../lib/ai-model";
 import {
   platformPost,
   campaignSchema,
@@ -170,7 +171,7 @@ export async function processGeneration() {
         : [];
       const r = await openai.chat.completions.create(
         {
-          model: process.env.MEDIA_TEXT_MODEL || "gpt-5",
+          model: textModel(process.env.MEDIA_TEXT_MODEL),
           response_format: { type: "json_object" },
           max_completion_tokens: 5000,
           messages: [
