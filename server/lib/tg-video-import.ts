@@ -691,7 +691,7 @@ export function kick() { setTimeout(() => void tick(), 100); }
 // ---------------------------------------------------------------- publishing (unlisted → public)
 /** Miftahul Arobiyya levels that are published: their uploaded lessons become public on YouTube
  *  (videos and their playlists) and are listed for the Zamonaviy Ta'lim site. */
-export const PUBLIC_LEVELS = ["A1", "A2"];
+export const PUBLIC_LEVELS = ["A1", "A2", "B1"];
 let publishResumeAt = 0;
 let publishing = false;
 
